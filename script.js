@@ -291,7 +291,7 @@ $("#contactForm").addEventListener("submit",async e=>{
 
 $("#year").textContent=new Date().getFullYear();
 
-/* ---------- Living motion: rising dots, crisp cursor, parallax (no glow) ----------
+/* ---------- Calm motion: rising dots, crisp cursor (no glow, no parallax) ----------
    Calm by design: slow drift, low opacity, muted colors, no flashing.
    Guards: prefers-reduced-motion off, touch devices skip mouse effects,
    animation pauses when the tab is hidden, DPR capped at 2. */
@@ -340,23 +340,12 @@ $("#year").textContent=new Date().getFullYear();
 
  /* Mouse state (eased following) */
  const mouse={x:innerWidth/2,y:innerHeight/2,tx:innerWidth/2,ty:innerHeight/2,seen:false};
- const par={x:0,y:0,tx:0,ty:0};
- const ovalWrap=$(".oval-wrap");
- const chips=$$(".stat-chip");
- const chipDepths=[5,7,4];
  if(finePointer){
   addEventListener("pointermove",e=>{
    mouse.tx=e.clientX;mouse.ty=e.clientY;
    if(!mouse.seen){mouse.x=mouse.tx;mouse.y=mouse.ty;mouse.seen=true;}
-   const hero=$(".hero");
-   if(hero&&scrollY<hero.offsetHeight){
-    par.tx=(e.clientX/innerWidth-.5)*2;
-    par.ty=(e.clientY/innerHeight-.5)*2;
-   }else{par.tx=0;par.ty=0;}
   },{passive:true});
-  document.documentElement.addEventListener("pointerleave",()=>{
-   par.tx=0;par.ty=0;mouse.seen=false;
-  });
+  document.documentElement.addEventListener("pointerleave",()=>{mouse.seen=false;});
  }
 
  /* Theme-aware muted dot colors */
@@ -415,21 +404,12 @@ $("#year").textContent=new Date().getFullYear();
   const ease=1-Math.pow(.94,dt);
   mouse.x+=(mouse.tx-mouse.x)*ease;
   mouse.y+=(mouse.ty-mouse.y)*ease;
-  par.x+=(par.tx-par.x)*ease;
-  par.y+=(par.ty-par.y)*ease;
   if(ring){ /* ring trails the pointer with a smooth lag */
    /* critically damped follow: smooth lag, never overshoots/oscillates */
    const k=1-Math.pow(.82,dt);
    ringPos.x+=(mouse.tx-ringPos.x)*k;
    ringPos.y+=(mouse.ty-ringPos.y)*k;
    ring.style.transform=`translate3d(${ringPos.x}px,${ringPos.y}px,0) translate(-50%,-50%)`;
-  }
-  if(finePointer&&ovalWrap){
-   ovalWrap.style.transform=`translate3d(${(par.x*3).toFixed(2)}px,${(par.y*2).toFixed(2)}px,0)`;
-   chips.forEach((chip,i)=>{
-    const d=chipDepths[i%chipDepths.length];
-    chip.style.transform=`translate3d(${(-par.x*d).toFixed(2)}px,${(-par.y*d*.7).toFixed(2)}px,0)`;
-   });
   }
 
   for(const p of particles){
@@ -456,33 +436,8 @@ $("#year").textContent=new Date().getFullYear();
  requestAnimationFrame(frame);
 })();
 
-/* ---------- Scroll experience: progress, orbs parallax, stagger, tilt ---------- */
+/* ---------- Scroll experience: progress bar + gentle reveal stagger ---------- */
 (function scrollExperience(){
- /* Heading words rise one by one */
- $$(".section-head h2").forEach(h2=>{
-  let wi=0;
-  [...h2.childNodes].forEach(node=>{
-   if(node.nodeType!==3)return;
-   const frag=document.createDocumentFragment();
-   node.textContent.split(/(\s+)/).forEach(part=>{
-    if(!part)return;
-    if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(" "));return;}
-    const wrap=document.createElement("span");wrap.className="w-wrap";
-    const w=document.createElement("span");w.className="w";w.textContent=part;
-    w.style.setProperty("--wi",wi++);wrap.appendChild(w);frag.appendChild(wrap);
-   });
-   node.replaceWith(frag);
-  });
- });
- /* Slow tech marquee strip after hero */
- const heroSec=$("#home");
- if(heroSec){
-  const words=[".NET 10","Blazor","React","Node.js","PostgreSQL","SQL Server","Flutter","Socket.IO","MudBlazor","Python","TensorFlow","ERP Systems"];
-  const strip=document.createElement("div");strip.className="marquee";strip.setAttribute("aria-hidden","true");
-  const row=words.map(w=>`<span>${w}</span><i>✦</i>`).join("");
-  strip.innerHTML=`<div class="marquee-track"><div class="marquee-row">${row}</div><div class="marquee-row">${row}</div></div>`;
-  heroSec.after(strip);
- }
  /* Safety: never leave reveal content hidden if observer misses */
  setTimeout(()=>$$(".reveal:not(.visible)").forEach(el=>{
   const r=el.getBoundingClientRect();
@@ -510,66 +465,16 @@ $("#year").textContent=new Date().getFullYear();
   }
  });
  /* motion stays on even with reduced-motion (owner request) */
- /* Progress bar + header shrink + orb parallax, one rAF-throttled scroll handler */
+ /* Progress bar + header state, one rAF-throttled scroll handler */
  const bar=document.createElement("div");bar.id="scrollProgress";bar.setAttribute("aria-hidden","true");
  document.body.appendChild(bar);
- const orbs=[["o1",.07],["o2",-.05],["o3",.04]].map(([cls,speed])=>{
-  const o=document.createElement("div");o.className="fx-orb "+cls;o.setAttribute("aria-hidden","true");
-  document.body.prepend(o);return{el:o,speed};
- });
- const heroCopy=$(".hero-copy"),heroVisual=$(".hero-visual");
  let ticking=false;
  function onScroll(){
   ticking=false;
   const max=document.documentElement.scrollHeight-innerHeight;
   bar.style.transform=`scaleX(${max>0?Math.min(scrollY/max,1):0})`;
   document.body.classList.toggle("scrolled",scrollY>40);
-  const mobile=innerWidth<700;
-  orbs.forEach(o=>{o.el.style.transform=`translate3d(0,${(scrollY*o.speed*(mobile?.4:1)).toFixed(1)}px,0)`;});
-  /* Hero layers drift apart gently as you leave (desktop only) */
-  /* Timeline line draws as you scroll */
-  $$(".timeline").forEach(tl=>{
-   const r=tl.getBoundingClientRect();
-   const prog=Math.min(Math.max((innerHeight*.75-r.top)/Math.max(r.height,1),0),1);
-   tl.style.setProperty("--tl",prog.toFixed(3));
-  });
-  /* Project screenshots drift inside their frames */
-  $$(".project-media img").forEach(img=>{
-   const r=img.parentElement.getBoundingClientRect();
-   if(r.bottom<0||r.top>innerHeight)return;
-   const off=((r.top+r.height/2-innerHeight/2)/innerHeight)*-6;
-   img.style.transform=`scale(1.04) translateY(${off.toFixed(2)}px)`;
-  });
-  if(!mobile){
-   const hy=Math.min(scrollY,innerHeight);
-   if(heroCopy)heroCopy.style.translate=`0 ${(hy*.05).toFixed(2)}px`;
-   if(heroVisual)heroVisual.style.translate=`0 ${(hy*-.025).toFixed(2)}px`;
-  }
  }
  addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});
  onScroll();
- /* Subtle 3D tilt on project cards (fine pointer only) */
- if(matchMedia("(pointer: fine)").matches){
-  const grid=$("#projectsGrid");
-  if(grid){
-   grid.addEventListener("pointermove",e=>{
-    const card=e.target.closest(".project");if(!card)return;
-    const r=card.getBoundingClientRect();
-    const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-    card.style.transform=`perspective(1100px) translateY(-3px) rotateX(${(-y*3).toFixed(2)}deg) rotateY(${(x*4).toFixed(2)}deg)`;
-   },{passive:true});
-   grid.addEventListener("pointerout",e=>{
-    const card=e.target.closest(".project");
-    if(card&&!card.contains(e.relatedTarget))card.style.transform="";
-   },{passive:true});
-  }
-  /* Magnetic pull on hero buttons */
-  $$(".hero-btns .btn").forEach(btn=>{
-   btn.addEventListener("pointermove",e=>{
-    const r=btn.getBoundingClientRect();
-    btn.style.translate=`${(((e.clientX-r.left)/r.width-.5)*6).toFixed(2)}px ${(((e.clientY-r.top)/r.height-.5)*4).toFixed(2)}px`;
-   },{passive:true});
-   btn.addEventListener("pointerleave",()=>{btn.style.translate="";});
-  });
- }
 })();

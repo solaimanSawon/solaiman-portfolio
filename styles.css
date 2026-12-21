@@ -98,8 +98,6 @@ main,footer{position:relative;z-index:1}
 .stats-strip strong{font-family:'Montserrat',sans-serif;font-weight:700;font-size:2rem;display:block;color:var(--text)}
 .stats-strip span{color:var(--muted);font-size:.87rem}
 
-/* MARQUEE — quiet */
-
 /* ABOUT */
 .about-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:22px}
 .about-grid .card p{color:var(--muted)}
@@ -455,7 +453,7 @@ html[data-theme="light"] #mouseGlow{background:radial-gradient(circle,rgba(109,9
 .oval-wrap,.stat-chip{will-change:transform}
 /* ambient dots/glow stay visible even with reduced-motion (owner request); JS slows them */
 
-/* Hero flows straight into About (marquee removed) */
+/* Hero flows straight into About */
 #about{padding-top:48px}
 
 /* ===== Section redesign: spacious, icon-driven (Afjal container + Neamatullah tiles) ===== */
@@ -835,16 +833,6 @@ html[data-theme="dark"] .fx-orb.o3{background:radial-gradient(circle,rgba(139,12
 .timeline::after{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:2px;border-radius:2px;
   background:linear-gradient(var(--accent),#7d9b8a);transform-origin:50% 0;transform:scaleY(var(--tl,0))}
 .timeline{padding-left:36px}.timeline::after{left:8px}
-/* tech marquee */
-.marquee{overflow:hidden;padding:20px 0 6px;position:relative;z-index:1;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.marquee-track{display:flex;width:max-content;animation:marqueeMove 34s linear infinite}
-.marquee:hover .marquee-track{animation-play-state:paused}
-.marquee-row{display:flex;align-items:center;gap:34px;padding-right:34px;white-space:nowrap;
-  font-family:'JetBrains Mono',monospace;font-size:.92rem;font-weight:600;letter-spacing:.08em;color:var(--muted2)}
-.marquee-row i{color:var(--accent);font-style:normal;opacity:.65;font-size:.7rem}
-@keyframes marqueeMove{to{transform:translateX(-50%)}}
 .btn{transition:translate .3s cubic-bezier(.22,1.6,.36,1),transform .25s ease,box-shadow .25s ease,background .25s ease,color .25s ease}
 /* reduced-motion: owner wants motion visible; keep it, slightly gentler handled in JS */
 @media(prefers-reduced-motion:reduce){
@@ -858,8 +846,7 @@ html[data-theme="dark"] .fx-orb.o3{background:radial-gradient(circle,rgba(139,12
   .reveal{transform:translateY(42px) scale(.98)}
   .reveal.fx-left,.reveal.fx-right{transform:translateY(42px) scale(.98)}
   .oval-wrap::before{inset:-13px}
-  .marquee-row{gap:24px;padding-right:24px;font-size:.84rem}
-}
+  }
 
 /* ===== Calm motion fix: stop shaking =====
    Root causes removed: CSS transitions/animations fighting JS transforms
@@ -907,8 +894,6 @@ html[data-theme="dark"] .fx-orb.o2{background:radial-gradient(circle,rgba(125,15
 html[data-theme="dark"] .fx-orb.o3{background:radial-gradient(circle,rgba(139,120,96,.09),transparent 68%)}
 /* Fixed gradient: static (animated background-position repainted whole page) */
 body::before{animation:none}
-/* Marquee: slower, linear */
-.marquee-track{animation:marqueeMove 52s linear infinite}
 /* Buttons: JS magnetic translate has no transition (overshoot caused shake) */
 .btn{transition:transform .2s ease,box-shadow .2s ease,background .2s ease,color .2s ease}
 .btn-primary:hover,.btn-ghost:hover,.btn-hello:hover{transform:none}
@@ -931,5 +916,45 @@ body.scrolled .nav-wrap{top:14px}
 }
 @media(max-width:700px){
   .reveal,.reveal.fx-left,.reveal.fx-right{transform:translateY(14px)}
+  .reveal.visible,.reveal.fx-left.visible,.reveal.fx-right.visible{transform:none}
+}
+
+/* ===== Calm motion (old-portfolio feel) =====
+   Keep: rising dots, typing rotator, gentle badge bob, fade-up reveal once,
+   small hover lift + border glow, cursor dot+ring (no glow), subtle progress. */
+/* Static background glows only — orbs no longer created/moved by JS */
+.fx-orb{display:none!important}
+body::before{animation:none}
+/* Reveal: fade-up 28px, .6s, once (JS observer unobserves) */
+.reveal,.reveal.fx-left,.reveal.fx-right{transform:translateY(28px);filter:none;
+  transition:opacity .6s ease,transform .6s ease;transition-delay:var(--d,0s)}
+.reveal.visible,.reveal.fx-left.visible,.reveal.fx-right.visible{transform:none;filter:none}
+/* Headings: plain fade-up with section, no word-rise, no underline */
+.section-head .w-wrap{display:inline;overflow:visible;padding:0;margin:0}
+.section-head .w{display:inline;transform:none;transition:none}
+.section-head h2{background:none!important}
+/* Portrait still; badges gentle bob 6px, out of phase */
+.oval-wrap{animation:none}
+.oval-wrap::before{animation:none;opacity:.22}
+@keyframes badgeBob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.stat-chip{animation:badgeBob 5.5s ease-in-out infinite}
+.chip-tr{animation-duration:6.2s}
+.chip-ml{animation-delay:-1.8s;animation-duration:5.8s}
+.chip-br{animation-delay:-3.4s;animation-duration:6.6s}
+/* Cards: hover lift 3px + border glow only; no tilt, no glare sweep */
+.project{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.project:hover{transform:translateY(-3px);border-color:var(--accent)}
+.project::after{display:none}
+.project-media img{transform:none!important;transition:none}
+.skill-tile:hover{transform:translateY(-3px)}
+.btn::after,.nav-cta::after,.p-btn::after{display:none}
+/* Timeline: static line, no scroll-draw */
+.timeline::after{transform:none}
+@media(prefers-reduced-motion:reduce){
+  .stat-chip{animation:badgeBob 5.5s ease-in-out infinite}
+  .reveal{transition:opacity .6s ease,transform .6s ease}
+}
+@media(max-width:700px){
+  .reveal,.reveal.fx-left,.reveal.fx-right{transform:translateY(20px)}
   .reveal.visible,.reveal.fx-left.visible,.reveal.fx-right.visible{transform:none}
 }
