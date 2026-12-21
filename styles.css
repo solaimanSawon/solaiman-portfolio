@@ -958,3 +958,33 @@ body::before{animation:none}
   .reveal,.reveal.fx-left,.reveal.fx-right{transform:translateY(20px)}
   .reveal.visible,.reveal.fx-left.visible,.reveal.fx-right.visible{transform:none}
 }
+
+/* ===== Lively pop-in entrances (old-portfolio whileInView feel) =====
+   Objects jump/pop in on scroll: big rise + scale, slight spring overshoot,
+   damped (no wobble/shake). One transform owner per element: reveal
+   transition only — grid pop animation stays OFF for reveal cards. */
+.reveal{opacity:0;transform:translateY(72px) scale(.92);filter:none;
+  transition:opacity .55s ease,transform .85s cubic-bezier(.22,1.35,.36,1);
+  transition-delay:var(--d,0s);will-change:transform,opacity}
+.reveal.visible{opacity:1;transform:none}
+.reveal.fx-left{transform:translateX(-64px) translateY(28px) scale(.94)}
+.reveal.fx-right{transform:translateX(64px) translateY(28px) scale(.94)}
+.reveal.fx-left.visible,.reveal.fx-right.visible{transform:none}
+.section-head.reveal{transform:translateY(80px) scale(.96)}
+.section-head.reveal.visible{transform:none}
+.hero-copy.reveal,.hero-visual.reveal{transform:translateY(64px) scale(.94)}
+.hero-copy.reveal.visible,.hero-visual.reveal.visible{transform:none}
+.fx-grid-in .project:not(.hide),.fx-grid-in .skill-tile:not(.hide){animation:none}
+@media(prefers-reduced-motion:reduce){
+  /* owner request: entrances stay lively even with reduced-motion on */
+  .reveal{transition:opacity .55s ease,transform .85s cubic-bezier(.22,1.35,.36,1);transition-delay:var(--d,0s)}
+}
+@media(max-width:700px){
+  .reveal{transform:translateY(48px) scale(.94)}
+  .reveal.fx-left,.reveal.fx-right{transform:translateY(48px) scale(.94)}
+  .section-head.reveal{transform:translateY(52px) scale(.96)}
+  .reveal.visible,.reveal.fx-left.visible,.reveal.fx-right.visible,
+  .section-head.reveal.visible{transform:none}
+}
+/* After entrance settles, hover transitions are snappy again (no stagger delay) */
+.reveal.settled{transition:opacity .25s ease,transform .25s ease;transition-delay:0s;will-change:auto}
