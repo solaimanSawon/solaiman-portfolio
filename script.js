@@ -3,14 +3,37 @@ const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelecto
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- Data ---------- */
-const SKILLS=[
- {icon:"▦",title:"Backend & ERP",items:[[".NET 10 / C#",92],["ASP.NET Core & Blazor",90],["SQL Server & Stored Procedures",88],["REST APIs & Auth",90]],chips:["MudBlazor","QR Login","Session Tracking","Localization","API Gateway"]},
- {icon:"◈",title:"Frontend",items:[["React",88],["JavaScript (ES6+)",90],["HTML / CSS",93],["Tailwind CSS",85]],chips:["Flutter","Responsive UI","Animations","Dark Themes"]},
- {icon:"⚡",title:"Full-Stack & Realtime",items:[["Node.js & Express",89],["PostgreSQL",86],["MongoDB",80],["Socket.IO",87]],chips:["JWT","Google OAuth","Transactions","Neon","Render"]},
- {icon:"🧠",title:"AI / ML",items:[["Python",88],["PyTorch / ConvNeXt",84],["TensorFlow / CNN",82],["Scikit-learn & NLP",83]],chips:["TF-IDF","OpenCV","Computer Vision"]},
- {icon:"🛠",title:"Tools & Platforms",items:[["Git & GitHub",92],["Render / Vercel",88],["Postman",86],["Linux",80]],chips:["VS Code","Visual Studio","SQL Server Mgmt"]},
- {icon:"🛡",title:"Security & Problem Solving",items:[["C++ (Competitive)",90],["Data Structures & Algorithms",89],["Burp Suite Basics",68],["Ghidra Basics",62]],chips:["IBM Cyber Security Course","Codeforces Specialist"]}
+/* Skill tiles: [name, deviconSlug|null, simpleIconSlug|null, monogram|null] */
+const DI=n=>`https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${n}/${n}-original.svg`;
+const SI=n=>`https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/${n}.svg`;
+const MONO_ICONS=new Set(["express","socketio","github","vercel","render","jsonwebtokens","codeforces","codechef"]);
+const SKILL_CATS=[
+ {id:"backend",label:"Backend & ERP",tiles:[
+  [".NET 10","dotnetcore"],["C#","csharp"],["ASP.NET Core","dotnetcore"],["Blazor","blazor"],
+  ["SQL Server","microsoftsqlserver"],["Stored Procedures",null,null,"SP"],["REST APIs",null,null,"API"],
+  ["MudBlazor",null,null,"Mu"],["QR Login",null,null,"QR"],["API Gateway",null,null,"GW"]]},
+ {id:"frontend",label:"Frontend",tiles:[
+  ["React","react"],["JavaScript","javascript"],["HTML5","html5"],["CSS3","css3"],
+  ["Tailwind CSS","tailwindcss"],["Flutter","flutter"],["Responsive UI",null,null,"UI"],["Animations",null,null,"✦"]]},
+ {id:"fullstack",label:"Full-Stack & Realtime",tiles:[
+  ["Node.js","nodejs"],["Express","express"],["PostgreSQL","postgresql"],["MongoDB","mongodb"],
+  ["Socket.IO","socketio"],["JWT",null,"jsonwebtokens"],["Google OAuth","google"],["Neon DB",null,null,"Ne"]]},
+ {id:"ai",label:"AI / ML",tiles:[
+  ["Python","python"],["PyTorch","pytorch"],["TensorFlow","tensorflow"],["scikit-learn","scikitlearn"],
+  ["OpenCV","opencv"],["NumPy","numpy"],["Pandas","pandas"],["NLP",null,null,"NLP"],["ConvNeXt",null,null,"Cx"]]},
+ {id:"tools",label:"Tools & Platforms",tiles:[
+  ["Git","git"],["GitHub","github"],["Vercel","vercel"],["Render",null,"render"],
+  ["Postman","postman"],["Linux","linux"],["VS Code","vscode"],["Visual Studio","visualstudio"]]},
+ {id:"security",label:"Security & Problem Solving",tiles:[
+  ["C++","cplusplus"],["DSA",null,null,"{}"],["Codeforces",null,"codeforces"],["LeetCode",null,"leetcode"],
+  ["CodeChef",null,"codechef"],["Burp Suite",null,null,"Bu"],["Ghidra",null,null,"Gh"]]}
 ];
+function skillIcon([name,di,si,mono]){
+ const url=di?DI(di):(si?SI(si):null);
+ if(!url)return `<span class="tile-mono" aria-hidden="true">${mono||name.slice(0,2)}</span>`;
+ const monoCls=MONO_ICONS.has(di||si)?" mono":"";
+ return `<img class="tile-icon${monoCls}" src="${url}" alt="${name} logo" loading="lazy" width="52" height="52" onerror="this.outerHTML='<span class=&quot;tile-mono&quot; aria-hidden=&quot;true&quot;>${name.replace(/[^A-Za-z0-9+#. ]/g,"").slice(0,2)}</span>'">`;
+}
 const PROJECTS=[
  {cat:"fullstack",badge:"E-COMMERCE · FEATURED",cls:"m-bazaar",img:"assets/bazaarbd.jpg",url:"bazaarbd-o49i.onrender.com",headline:"Shop. Sell. Grow.",sub:"Multi-vendor marketplace",title:"BazaarBD — Multi-Vendor E-Commerce Marketplace",desc:"Complete marketplace with buyer, seller and admin panels: transactional checkout with stock control, coupons, 8% commission & seller payouts, verified-buyer reviews, audit log, flash sales, product compare, quick view, dark mode and Google login. Backed by 31 automated tests.",tags:["React","Node.js","Express","PostgreSQL (Neon)","JWT","Google OAuth"],live:"https://bazaarbd-o49i.onrender.com",code:"https://github.com/solaimanSawon/bazaarbd"},
  {cat:"dotnet",badge:".NET ERP · PRODUCTION",cls:"m-agro",url:"agro-pirthe · production",headline:"Smart Farm ERP",sub:"Livestock · Milk · Investors",title:"Agro_Pirthe — Livestock Farm ERP",desc:"Production ERP built at Pirthe Limited: animal, inventory, investor, milk collection/sales, health and task modules. .NET 10 + Blazor with SQL Server stored procedures via API gateway, QR-code login, session tracking, Bengali/English localization and a Flutter companion app.",tags:[".NET 10","Blazor","MudBlazor","SQL Server","Stored Procedures","Flutter"],note:"Production · Private"},
@@ -23,11 +46,32 @@ const PROJECTS=[
  {cat:"ai",badge:"COMPUTER VISION",cls:"m-potato",url:"github.com/solaimanSawon",headline:"Healthy Leaf?",sub:"Disease detection CNN",title:"Potato Leaf Disease Detection",desc:"CNN image classifier distinguishing Early Blight, Late Blight and Healthy potato leaves to support early crop intervention.",tags:["TensorFlow","CNN","OpenCV","Python"],note:"ML Project"}
 ];
 
-/* ---------- Render skills ---------- */
-$("#skillsGrid").innerHTML=SKILLS.map(g=>`
- <article class="skill-group reveal"><h3><i aria-hidden="true">${g.icon}</i>${g.title}</h3>
- ${g.items.map(([n,v])=>`<div class="skill"><div class="skill-row"><span>${n}</span><b>${v}%</b></div><div class="bar" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${n} proficiency"><i data-w="${v}"></i></div></div>`).join("")}
- <div class="skill-chips">${g.chips.map(c=>`<span>${c}</span>`).join("")}</div></article>`).join("");
+/* ---------- Render skills: filter pills with counts + large icon tiles ---------- */
+const allTiles=SKILL_CATS.flatMap(c=>c.tiles.map(t=>({cat:c.id,tile:t})));
+$("#skillFilters").innerHTML=
+ `<button class="filter active" data-sfilter="all" role="tab" aria-selected="true">All <b>${allTiles.length}</b></button>`+
+ SKILL_CATS.map(c=>`<button class="filter" data-sfilter="${c.id}" role="tab" aria-selected="false">${c.label} <b>${c.tiles.length}</b></button>`).join("");
+$("#skillsGrid").innerHTML=allTiles.map(({cat,tile},i)=>`
+ <div class="skill-tile reveal" data-cat="${cat}" style="--tint:${i%6}">${skillIcon(tile)}<span>${tile[0]}</span></div>`).join("");
+$$("[data-sfilter]").forEach(btn=>btn.addEventListener("click",()=>{
+ $$("[data-sfilter]").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");});
+ btn.classList.add("active");btn.setAttribute("aria-selected","true");
+ const f=btn.dataset.sfilter;
+ $$(".skill-tile").forEach(tile=>{
+  const show=f==="all"||tile.dataset.cat===f;
+  tile.classList.toggle("hide",!show);
+  if(show){tile.classList.add("visible","pop");setTimeout(()=>tile.classList.remove("pop"),450);}
+ });
+}));
+
+/* ---------- Icon chips in Experience cards (data-icons="Name|slug,...") ---------- */
+$$(".icon-chips").forEach(el=>{
+ el.innerHTML=el.dataset.icons.split(",").map(pair=>{
+  const [name,slug]=pair.split("|");
+  const monoCls=MONO_ICONS.has(slug)?" mono":"";
+  return `<span class="icon-chip"><img class="${monoCls.trim()}" src="${DI(slug)}" alt="" loading="lazy" width="18" height="18" onerror="this.remove()">${name}</span>`;
+ }).join("");
+});
 
 /* ---------- Render projects ---------- */
 function mockArt(p){
@@ -35,6 +79,15 @@ function mockArt(p){
  if(p.board)return `<div class="mock-board" aria-hidden="true"></div>`;
  if(p.wing)return `<div class="mock-wing" aria-hidden="true">${p.wing}</div>`;
  return `<div class="mock-cards" aria-hidden="true"><i></i><i></i></div>`;
+}
+
+const TAG_ICONS={"React":"react","Node.js":"nodejs","Express":"express","PostgreSQL (Neon)":"postgresql",".NET 10":"dotnetcore","Blazor":"blazor","SQL Server":"microsoftsqlserver","Flutter":"flutter","HTML":"html5","CSS":"css3","JavaScript":"javascript","Socket.IO":"socketio","Python":"python","PyTorch":"pytorch","TensorFlow":"tensorflow","Scikit-learn":"scikitlearn","OpenCV":"opencv","Render":null};
+function tagChip(t){
+ const slug=TAG_ICONS[t];
+ if(slug===undefined)return `<span>${t}</span>`;
+ if(slug===null)return `<span><img class="mono" src="${SI("render")}" alt="" loading="lazy" width="16" height="16" onerror="this.remove()">${t}</span>`;
+ const monoCls=MONO_ICONS.has(slug)?" mono":"";
+ return `<span><img class="${monoCls.trim()}" src="${DI(slug)}" alt="" loading="lazy" width="16" height="16" onerror="this.remove()">${t}</span>`;
 }
 $("#projectsGrid").innerHTML=PROJECTS.map(p=>`
  <article class="project reveal" data-cat="${p.cat}">
@@ -47,7 +100,7 @@ $("#projectsGrid").innerHTML=PROJECTS.map(p=>`
     <div class="mock-scene"><h4>${p.headline}</h4><p>${p.sub}</p><span class="mock-cta">${p.note||"Explore"}</span>${mockArt(p)}</div>
   </div>`}
   <div class="project-body"><h3>${p.title}</h3><p>${p.desc}</p>
-   <div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join("")}</div>
+   <div class="tags icon-tags">${p.tags.map(tagChip).join("")}</div>
    <div class="project-links">
      ${p.live?`<a class="p-btn p-live" href="${p.live}" target="_blank" rel="noopener">● Live Demo ↗</a>`:""}
      ${p.code?`<a class="p-btn p-code" href="${p.code}" target="_blank" rel="noopener">&lt;/&gt; Code ↗</a>`:""}
@@ -105,13 +158,18 @@ function animateCounter(el){
 const io=new IntersectionObserver(es=>es.forEach(e=>{
  if(!e.isIntersecting)return;
  e.target.classList.add("visible");
- $$(".bar i",e.target).forEach(b=>b.style.width=b.dataset.w+"%");
  $$(".counter",e.target).forEach(animateCounter);
  io.unobserve(e.target);
 }),{threshold:.14});
 $$(".reveal").forEach(el=>io.observe(el));
 
-/* ---------- Project filters ---------- */
+/* ---------- Project filters (pills with counts) ---------- */
+const PROJ_CATS=[["all","All"],["fullstack","Full-Stack"],["dotnet",".NET & ERP"],["ai","AI / ML"],["realtime","Realtime & Games"]];
+$("#projectFilters").innerHTML=PROJ_CATS.map(([id,label],i)=>{
+ const n=id==="all"?PROJECTS.length:PROJECTS.filter(p=>p.cat===id).length;
+ return `<button class="filter${i===0?" active":""}" data-filter="${id}" role="tab" aria-selected="${i===0}">${label} <b>${n}</b></button>`;
+}).join("");
+
 $$(".filter").forEach(btn=>btn.addEventListener("click",()=>{
  $$(".filter").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");});
  btn.classList.add("active");btn.setAttribute("aria-selected","true");
