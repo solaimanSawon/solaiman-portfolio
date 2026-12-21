@@ -56,7 +56,7 @@ $("#skillsGrid").innerHTML=allTiles.map(({cat,tile},i)=>`
 const skillRowLimit=()=>innerWidth>1080?6:(innerWidth>760?4:3);
 let skillFilter="backend",skillsExpanded=false;
 const moreBtn=document.createElement("button");
-moreBtn.className="skills-more";moreBtn.type="button";
+moreBtn.className="skills-more";moreBtn.type="button";moreBtn.setAttribute("aria-expanded","false");
 $("#skillsGrid").after(moreBtn);
 function applySkillFilter(){
  let shown=0;
@@ -69,7 +69,7 @@ function applySkillFilter(){
  });
  const needMore=skillFilter==="all"&&allTiles.length>skillRowLimit();
  moreBtn.style.display=needMore?"":"none";
- if(needMore)moreBtn.textContent=skillsExpanded?"Show less":`Show all ${allTiles.length} skills`;
+ if(needMore){moreBtn.textContent=skillsExpanded?"Show less":`Show all ${allTiles.length} skills`;moreBtn.setAttribute("aria-expanded",skillsExpanded);}
 }
 moreBtn.addEventListener("click",()=>{
  skillsExpanded=!skillsExpanded;
@@ -192,17 +192,37 @@ $("#projectFilters").innerHTML=PROJ_CATS.map(([id,label],i)=>{
  return `<button class="filter${i===0?" active":""}" data-filter="${id}" role="tab" aria-selected="${i===0}">${label} <b>${n}</b></button>`;
 }).join("");
 
-$$(".filter").forEach(btn=>btn.addEventListener("click",()=>{
- $$(".filter").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");});
- btn.classList.add("active");btn.setAttribute("aria-selected","true");
- const f=btn.dataset.filter;let shown=0;
+let projFilter="all",projExpanded=false;
+const projRowLimit=()=>innerWidth>1020?3:(innerWidth>640?2:1);
+const projMore=document.createElement("button");
+projMore.className="skills-more";projMore.type="button";projMore.setAttribute("aria-expanded","false");
+$("#projectsGrid").after(projMore);
+function applyProjFilter(){
+ const limit=projRowLimit();let matched=0,shown=0;
  $$(".project").forEach(card=>{
-  const show=f==="all"||card.dataset.cat===f;
+  const match=projFilter==="all"||card.dataset.cat===projFilter;
+  const show=match&&(projExpanded||matched<limit);
+  if(match)matched++;
   card.classList.toggle("hide",!show);
-  if(show){shown++;card.classList.add("visible","pop");setTimeout(()=>card.classList.remove("pop"),500);}
+  if(show){shown++;card.classList.add("visible");}
  });
  $("#emptyNote").hidden=shown>0;
+ const needMore=matched>limit;
+ projMore.style.display=needMore?"":"none";
+ if(needMore){projMore.textContent=projExpanded?"Show less":`Show all ${matched} projects`;projMore.setAttribute("aria-expanded",projExpanded);}
+}
+projMore.addEventListener("click",()=>{
+ projExpanded=!projExpanded;applyProjFilter();
+ if(!projExpanded)$("#projects").scrollIntoView({behavior:reduced?"auto":"smooth"});
+});
+$$("[data-filter]").forEach(btn=>btn.addEventListener("click",()=>{
+ $$("[data-filter]").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");});
+ btn.classList.add("active");btn.setAttribute("aria-selected","true");
+ projFilter=btn.dataset.filter;projExpanded=false;applyProjFilter();
+ $$(".project:not(.hide)").forEach(card=>{card.classList.add("pop");setTimeout(()=>card.classList.remove("pop"),500);});
 }));
+applyProjFilter();
+addEventListener("resize",()=>{if(!projExpanded)applyProjFilter();});
 
 /* ---------- Contact form (mailto) ---------- */
 $("#contactForm").addEventListener("submit",e=>{

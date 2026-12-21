@@ -611,3 +611,44 @@ footer{max-width:1180px;margin-top:110px;padding:44px 24px 52px}
 .skills-more{display:block;margin:26px auto 0;padding:11px 28px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;transition:.2s;box-shadow:var(--shadow)}
 .skills-more:hover{border-color:var(--muted2);transform:translateY(-2px)}
 @media(max-width:640px){.skill-tiles{grid-template-columns:repeat(3,1fr)}}
+
+/* ===== Compact user-friendly pass: shorter page, expand on demand ===== */
+.section{padding:72px 24px 16px}
+.section-head{margin-bottom:32px}
+.section-head .kicker{margin-bottom:14px;padding:5px 14px}
+.section-head h2{font-size:clamp(1.9rem,3.6vw,2.55rem)}
+.section-head .sub{margin-top:10px;font-size:.98rem;max-width:680px}
+.big-card{padding:30px;border-radius:22px}
+.about-stats{margin-top:8px;padding-top:20px}
+.about-stats strong{font-size:1.75rem}
+.capabilities{grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+.cap{padding:24px 20px;border-radius:20px}
+.cap p{font-size:.9rem;line-height:1.55}
+.check-list{gap:10px}
+.check-list li{font-size:.95rem}
+.exp-featured .check-list{grid-template-columns:1fr 1fr;column-gap:28px}
+.exp-duo{gap:18px;margin-top:18px}
+.exp-duo .big-card{padding:26px}
+.projects-grid{grid-template-columns:repeat(3,1fr);gap:20px}
+.project-body{padding:20px}
+.project-body p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.92rem}
+.project.hide{display:none}
+.edu-grid{gap:28px}
+.cp-grid{gap:12px;margin-bottom:22px}
+.cp-card{padding:18px 10px}
+.services-list{grid-template-columns:1fr 1fr;gap:16px}
+.service{grid-template-columns:44px 1fr;gap:16px;padding:22px 24px;border-radius:20px}
+.service .s-num{display:none}
+.service p{font-size:.92rem}
+.contact-cards{gap:14px;margin-bottom:16px}
+.contact-card{padding:18px}
+.contact-form textarea{height:96px}
+footer{margin-top:64px;padding:34px 24px 40px}
+@media(max-width:1020px){.capabilities{grid-template-columns:repeat(2,1fr)}.projects-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+ .section{padding:56px 18px 12px}
+ .exp-featured .check-list{grid-template-columns:1fr}
+ .services-list{grid-template-columns:1fr}
+ .big-card{padding:24px 20px}
+}
+@media(max-width:640px){.projects-grid{grid-template-columns:1fr}.capabilities{grid-template-columns:1fr 1fr;gap:12px}.cap{padding:18px 14px}}
