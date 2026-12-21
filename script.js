@@ -236,10 +236,10 @@ $$("[data-filter]").forEach(btn=>btn.addEventListener("click",()=>{
 applyProjFilter();
 addEventListener("resize",()=>{if(!projExpanded)applyProjFilter();});
 
-/* ---------- Contact form (direct send via FormSubmit, mailto fallback) ---------- */
+/* ---------- Contact form (direct send via FormSubmit; never auto-opens mail app) ---------- */
 $("#contactForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const form=e.target,btn=$("#contactSubmit"),status=$("#contactStatus");
+ const form=e.target,btn=$("#contactSubmit"),status=$("#contactStatus"),manual=$("#contactManual"),manualLink=$("#contactManualLink");
  const d=new FormData(form);
  const name=(d.get("name")||"").toString().trim();
  const email=(d.get("email")||"").toString().trim();
@@ -248,22 +248,29 @@ $("#contactForm").addEventListener("submit",async e=>{
  if(!name||!email||!message){form.reportValidity();return;}
  const setStatus=(text,kind)=>{status.textContent=text;status.className=`form-status ${kind}`;status.hidden=false;};
  const originalBtn=btn.textContent;
- btn.disabled=true;btn.textContent="Sending…";status.hidden=true;
+ btn.disabled=true;btn.textContent="Sending…";status.hidden=true;manual.hidden=true;
  try{
   const res=await fetch("https://formsubmit.co/ajax/solaimansawon777@gmail.com",{
    method:"POST",
    headers:{"Content-Type":"application/json","Accept":"application/json"},
    body:JSON.stringify({name,email,subject,message,_subject:subject,_template:"table",_captcha:"false",_honey:(d.get("_honey")||"").toString()})
   });
-  if(!res.ok)throw new Error(`HTTP ${res.status}`);
   const data=await res.json().catch(()=>({}));
-  if(data.success===false||data.success==="false")throw new Error(data.message||"Send failed");
+  if(!res.ok||data.success===false||data.success==="false")throw new Error(data.message||`HTTP ${res.status}`);
   setStatus("Message sent successfully. I'll get back to you soon.","success");
   form.reset();
  }catch(err){
-  setStatus("Couldn't send directly — opening your email app instead, your message is kept.","error");
+  /* Never auto-open the visitor's mail app. Keep their typed text in the
+     form and offer a manual email link they may choose to click. */
+  const detail=(err&&err.message||"").toLowerCase();
+  if(detail.includes("activ")){
+   setStatus("Almost there — the form is being activated. Please try again in a few minutes, or email me directly.","error");
+  }else{
+   setStatus("Sorry, your message could not be sent right now. Your text is still here — please try again, or email me directly.","error");
+  }
   const body=encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
-  location.href=`mailto:solaimansawon777@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
+  manualLink.href=`mailto:solaimansawon777@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
+  manual.hidden=false;
  }finally{
   btn.disabled=false;btn.textContent=originalBtn;
  }

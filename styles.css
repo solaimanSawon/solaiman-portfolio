@@ -229,6 +229,9 @@ html[data-theme="dark"] .m-agro,html[data-theme="dark"] .m-gram,html[data-theme=
 .form-status.error{color:#c08f8f;background:rgba(150,100,100,.12);border-color:rgba(150,100,100,.35)}
 [data-theme="light"] .form-status.success{color:#4c6b58}
 [data-theme="light"] .form-status.error{color:#8a5555}
+.form-manual{margin-top:11px;font-size:.9rem}
+.form-manual a{color:var(--accent);font-weight:600;text-decoration:none}
+.form-manual a:hover{text-decoration:underline}
 footer{max-width:1180px;margin:84px auto 0;padding:36px 24px 44px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;color:var(--muted);font-size:.92rem}
 footer nav{display:flex;gap:20px;font-weight:500}
 footer a:hover{color:var(--text)}
