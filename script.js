@@ -292,12 +292,12 @@ $("#contactForm").addEventListener("submit",async e=>{
 
 $("#year").textContent=new Date().getFullYear();
 
-/* ---------- Calm motion: rising dots, crisp cursor (no glow, no parallax) ----------
+/* ---------- Calm motion: rising dots (no parallax) ----------
    Calm by design: slow drift, low opacity, muted colors, no flashing.
    Guards: prefers-reduced-motion off, touch devices skip mouse effects,
    animation pauses when the tab is hidden, DPR capped at 2. */
 (function ambientMotion(){
- const speed=reduced?.45:1; /* dots/cursor always on; gentler if reduced-motion */
+ const speed=reduced?.45:1; /* dots always on; gentler if reduced-motion */
  const finePointer=matchMedia("(pointer: fine)").matches;
 
  /* Canvas + glow elements (created here so markup stays untouched) */
@@ -357,50 +357,6 @@ $("#year").textContent=new Date().getFullYear();
  }
 
  let running=true,last=performance.now();
- /* Custom cursor: instant dot + lagging ring with states
-    (default / grow on links / "View" disc on project cards / hidden in text fields) */
- let ring=null,dot=null;
- const ringPos={x:innerWidth/2,y:innerHeight/2,vx:0,vy:0};
- if(finePointer){
-  document.documentElement.classList.add("custom-cursor");
-  dot=document.createElement("div");dot.id="cursorDot";dot.setAttribute("aria-hidden","true");
-  ring=document.createElement("div");ring.id="cursorRing";ring.setAttribute("aria-hidden","true");
-  ring.innerHTML='<span class="cursor-label">View</span>';
-  document.body.append(ring,dot);
-  const setCursorState=(x,y,target)=>{
-   const t=target&&target.closest?target:document.elementFromPoint(x,y);
-   const state=!t?""
-    :t.closest("input,textarea,select,[contenteditable]")?"text"
-    :t.closest(".project-media")?"view"
-    :t.closest("a,button,.skill-tile,label,[role='button']")?"grow":"";
-   for(const el of[dot,ring]){
-    el.classList.add("on");
-    el.classList.toggle("grow",state==="grow");
-    el.classList.toggle("view",state==="view");
-    el.classList.toggle("text",state==="text");
-   }
-  };
-  addEventListener("pointermove",e=>{
-   setCursorState(e.clientX,e.clientY,e.target);
-   dot.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
-  },{passive:true});
-  /* Page scrolling under a stationary cursor must refresh cursor state,
-     otherwise e.g. the View disc lingers over unrelated sections. */
-  let cursorScrollTick=false;
-  addEventListener("scroll",()=>{
-   if(cursorScrollTick||!mouse.seen)return;cursorScrollTick=true;
-   requestAnimationFrame(()=>{cursorScrollTick=false;setCursorState(mouse.tx,mouse.ty,null);});
-  },{passive:true});
-  addEventListener("pointerdown",e=>{ring.classList.add("press");
-   const pulse=document.createElement("span");pulse.className="cursor-pulse";pulse.setAttribute("aria-hidden","true");
-   pulse.style.left=e.clientX+"px";pulse.style.top=e.clientY+"px";
-   document.body.appendChild(pulse);setTimeout(()=>pulse.remove(),650);
-  },{passive:true});
-  addEventListener("pointerup",()=>ring.classList.remove("press"),{passive:true});
-  document.documentElement.addEventListener("pointerleave",()=>{
-   dot.classList.remove("on");ring.classList.remove("on","press");
-  });
- }
  document.addEventListener("visibilitychange",()=>{
   running=!document.hidden;
   if(running){last=performance.now();requestAnimationFrame(frame);}
@@ -416,14 +372,6 @@ $("#year").textContent=new Date().getFullYear();
   const ease=1-Math.pow(.94,dt);
   mouse.x+=(mouse.tx-mouse.x)*ease;
   mouse.y+=(mouse.ty-mouse.y)*ease;
-  if(ring){ /* ring trails the pointer with a smooth lag */
-   /* critically damped follow: smooth lag, never overshoots/oscillates */
-   const k=1-Math.pow(.82,dt);
-   ringPos.x+=(mouse.tx-ringPos.x)*k;
-   ringPos.y+=(mouse.ty-ringPos.y)*k;
-   ring.style.transform=`translate3d(${ringPos.x}px,${ringPos.y}px,0) translate(-50%,-50%)`;
-  }
-
   for(const p of particles){
    p.y-=p.rise*dt*speed;
    p.phase+=p.swaySpeed*16.7*dt;
