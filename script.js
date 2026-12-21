@@ -62,7 +62,7 @@ const seq=words.map(w=>`<span>${w} <b>·</b></span>`).join("");
 $("#marqueeTrack").innerHTML=seq+seq;
 
 /* ---------- Typing rotator ---------- */
-const roles=["Software Engineer",".NET & Blazor Developer","Full-Stack Developer","Realtime App Builder","AI / ML Enthusiast","Competitive Programmer"];
+const roles=["Software Engineer",".NET Developer","Full-Stack Developer"];
 const typedEl=$("#typed");let ri=0,ci=0,del=false;
 function type(){
  const word=roles[ri];
@@ -75,11 +75,11 @@ function type(){
 type();
 
 /* ---------- Theme ---------- */
-const savedTheme=localStorage.getItem("sm-theme-v2");
+const savedTheme=localStorage.getItem("sm-theme-v3");
 if(savedTheme)document.documentElement.dataset.theme=savedTheme;
 $("#themeBtn").addEventListener("click",()=>{
  const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
- document.documentElement.dataset.theme=next;localStorage.setItem("sm-theme-v2",next);
+ document.documentElement.dataset.theme=next;localStorage.setItem("sm-theme-v3",next);
 });
 
 /* ---------- Mobile menu ---------- */
@@ -95,7 +95,7 @@ const spyLinks=$$("[data-spy]");
 const spy=new IntersectionObserver(es=>es.forEach(e=>{
  if(e.isIntersecting)spyLinks.forEach(a=>a.classList.toggle("active",a.dataset.spy===e.target.id));
 }),{rootMargin:"-40% 0px -55% 0px"});
-["about","skills","experience","projects","education","contact"].forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el);});
+["home","about","skills","experience","projects","education","contact"].forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el);});
 const toTop=$("#toTop");
 addEventListener("scroll",()=>toTop.classList.toggle("show",scrollY>650),{passive:true});
 toTop.addEventListener("click",()=>scrollTo({top:0,behavior:reduced?"auto":"smooth"}));
