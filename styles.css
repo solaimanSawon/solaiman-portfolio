@@ -988,3 +988,21 @@ body::before{animation:none}
 }
 /* After entrance settles, hover transitions are snappy again (no stagger delay) */
 .reveal.settled{transition:opacity .25s ease,transform .25s ease;transition-delay:0s;will-change:auto}
+
+/* ===== Bug-fix pass: cursor scope, native cursor, dots layer, layout ===== */
+/* Dots behind content: visible in hero/background gaps, never over cards/text */
+#ambientCanvas{z-index:0}
+main,footer{position:relative;z-index:1}
+/* Hide native cursor everywhere on fine pointers except text entry */
+html.custom-cursor,html.custom-cursor *{cursor:none!important}
+html.custom-cursor input,html.custom-cursor textarea,html.custom-cursor select,
+html.custom-cursor [contenteditable],html.custom-cursor [contenteditable] *{cursor:text!important}
+/* Services: icon column sized to icon, text column can shrink, no overlap */
+.service{grid-template-columns:64px minmax(0,1fr);align-items:center}
+.service .s-num,.service .s-arrow{display:none}
+.service .s-icon{width:56px;height:56px;flex:none}
+.service>div{min-width:0}
+@media(max-width:760px){.service{grid-template-columns:52px minmax(0,1fr)}.service .s-icon{width:48px;height:48px}}
+/* Contact email: one line, graceful ellipsis instead of mid-word wrap */
+.contact-card{min-width:0}
+.contact-card strong{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;font-size:.92rem}

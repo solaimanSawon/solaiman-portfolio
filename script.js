@@ -60,8 +60,8 @@ const PROJECTS=[
 /* ---------- Render skills: filter pills with counts + large icon tiles ---------- */
 const allTiles=SKILL_CATS.flatMap(c=>c.tiles.map(t=>({cat:c.id,tile:t})));
 $("#skillFilters").innerHTML=
- `<button class="filter" data-sfilter="all" role="tab" aria-selected="false">All <b>${allTiles.length}</b></button>`+
- SKILL_CATS.map(c=>`<button class="filter${c.id==="backend"?" active":""}" data-sfilter="${c.id}" role="tab" aria-selected="${c.id==="backend"}">${c.label} <b>${c.tiles.length}</b></button>`).join("");
+ `<button type="button" class="filter" data-sfilter="all" role="tab" aria-selected="false">All <b>${allTiles.length}</b></button>`+
+ SKILL_CATS.map(c=>`<button type="button" class="filter${c.id==="backend"?" active":""}" data-sfilter="${c.id}" role="tab" aria-selected="${c.id==="backend"}">${c.label} <b>${c.tiles.length}</b></button>`).join("");
 $("#skillsGrid").innerHTML=allTiles.map(({cat,tile},i)=>`
  <div class="skill-tile reveal" data-cat="${cat}" style="--tint:${i%6}">${skillIcon(tile)}<span>${tile[0]}</span></div>`).join("");
 const skillRowLimit=()=>innerWidth>1080?6:(innerWidth>760?4:3);
@@ -87,7 +87,7 @@ moreBtn.addEventListener("click",()=>{
  applySkillFilter();
  if(!skillsExpanded)$("#skills").scrollIntoView({behavior:reduced?"auto":"smooth"});
 });
-$$("[data-sfilter]").forEach(btn=>btn.addEventListener("click",()=>{
+$$("[data-sfilter]").forEach(btn=>btn.addEventListener("click",e=>{if(!e.isTrusted)return;
  $$("[data-sfilter]").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");});
  btn.classList.add("active");btn.setAttribute("aria-selected","true");
  skillFilter=btn.dataset.sfilter;skillsExpanded=false;
@@ -215,7 +215,7 @@ $$(".reveal").forEach(el=>io.observe(el));
 const PROJ_CATS=[["all","All"],["erp","ERP"],["fullstack","Full-Stack"],["ai","AI / ML"],["realtime","Realtime & Games"]];
 $("#projectFilters").innerHTML=PROJ_CATS.map(([id,label],i)=>{
  const n=id==="all"?PROJECTS.length:PROJECTS.filter(p=>p.cat===id).length;
- return `<button class="filter${i===0?" active":""}" data-filter="${id}" role="tab" aria-selected="${i===0}">${label} <b>${n}</b></button>`;
+ return `<button type="button" class="filter${i===0?" active":""}" data-filter="${id}" role="tab" aria-selected="${i===0}">${label} <b>${n}</b></button>`;
 }).join("");
 
 let projFilter="all",projExpanded=false;
@@ -241,7 +241,7 @@ projMore.addEventListener("click",()=>{
  projExpanded=!projExpanded;applyProjFilter();
  if(!projExpanded)$("#projects").scrollIntoView({behavior:reduced?"auto":"smooth"});
 });
-$$("[data-filter]").forEach(btn=>btn.addEventListener("click",()=>{
+$$("[data-filter]").forEach(btn=>btn.addEventListener("click",e=>{if(!e.isTrusted)return;
  $$("[data-filter]").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");});
  btn.classList.add("active");btn.setAttribute("aria-selected","true");
  projFilter=btn.dataset.filter;projExpanded=false;applyProjFilter();
@@ -367,10 +367,11 @@ $("#year").textContent=new Date().getFullYear();
   ring=document.createElement("div");ring.id="cursorRing";ring.setAttribute("aria-hidden","true");
   ring.innerHTML='<span class="cursor-label">View</span>';
   document.body.append(ring,dot);
-  addEventListener("pointermove",e=>{
-   const t=e.target;
-   const state=t.closest("input,textarea,select,[contenteditable]")?"text"
-    :t.closest(".project")?"view"
+  const setCursorState=(x,y,target)=>{
+   const t=target&&target.closest?target:document.elementFromPoint(x,y);
+   const state=!t?""
+    :t.closest("input,textarea,select,[contenteditable]")?"text"
+    :t.closest(".project-media")?"view"
     :t.closest("a,button,.skill-tile,label,[role='button']")?"grow":"";
    for(const el of[dot,ring]){
     el.classList.add("on");
@@ -378,7 +379,17 @@ $("#year").textContent=new Date().getFullYear();
     el.classList.toggle("view",state==="view");
     el.classList.toggle("text",state==="text");
    }
+  };
+  addEventListener("pointermove",e=>{
+   setCursorState(e.clientX,e.clientY,e.target);
    dot.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
+  },{passive:true});
+  /* Page scrolling under a stationary cursor must refresh cursor state,
+     otherwise e.g. the View disc lingers over unrelated sections. */
+  let cursorScrollTick=false;
+  addEventListener("scroll",()=>{
+   if(cursorScrollTick||!mouse.seen)return;cursorScrollTick=true;
+   requestAnimationFrame(()=>{cursorScrollTick=false;setCursorState(mouse.tx,mouse.ty,null);});
   },{passive:true});
   addEventListener("pointerdown",e=>{ring.classList.add("press");
    const pulse=document.createElement("span");pulse.className="cursor-pulse";pulse.setAttribute("aria-hidden","true");
