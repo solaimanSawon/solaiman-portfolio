@@ -39,7 +39,7 @@ function mockArt(p){
 $("#projectsGrid").innerHTML=PROJECTS.map(p=>`
  <article class="project reveal" data-cat="${p.cat}">
   <div class="mock ${p.cls}">
-    <div class="mock-bar"><i></i><i></i><i></i><span class="mock-url">🔒 ${p.url}</span></div>
+    <div class="mock-bar"><i></i><i></i><i></i><span class="mock-url">${p.url}</span></div>
     <span class="mock-cat">${p.badge}</span>
     <div class="mock-scene"><h4>${p.headline}</h4><p>${p.sub}</p><span class="mock-cta">${p.live?"Visit Live →":p.code?"View Code →":"Explore"}</span>${mockArt(p)}</div>
   </div>
@@ -55,7 +55,7 @@ $("#projectsGrid").innerHTML=PROJECTS.map(p=>`
 
 /* ---------- Marquee ---------- */
 const words=[".NET 10","Blazor","C#","React","Node.js","PostgreSQL","SQL Server","Socket.IO","Flutter","Python","PyTorch","TypeScript","Tailwind CSS","MongoDB","REST APIs"];
-const seq=words.map(w=>`<span>${w} <b>✦</b></span>`).join("");
+const seq=words.map(w=>`<span>${w} <b>·</b></span>`).join("");
 $("#marqueeTrack").innerHTML=seq+seq;
 
 /* ---------- Typing rotator ---------- */
@@ -72,11 +72,11 @@ function type(){
 type();
 
 /* ---------- Theme ---------- */
-const savedTheme=localStorage.getItem("sm-theme");
+const savedTheme=localStorage.getItem("sm-theme-v2");
 if(savedTheme)document.documentElement.dataset.theme=savedTheme;
 $("#themeBtn").addEventListener("click",()=>{
  const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
- document.documentElement.dataset.theme=next;localStorage.setItem("sm-theme",next);
+ document.documentElement.dataset.theme=next;localStorage.setItem("sm-theme-v2",next);
 });
 
 /* ---------- Mobile menu ---------- */
@@ -134,30 +134,5 @@ $("#contactForm").addEventListener("submit",e=>{
  const body=encodeURIComponent(`Name: ${d.get("name")}\nEmail: ${d.get("email")}\n\n${d.get("message")}`);
  location.href=`mailto:solaimansawon777@gmail.com?subject=${subject}&body=${body}`;
 });
-
-/* ---------- Particles ---------- */
-(function(){
- if(reduced)return;
- const cv=$("#particles"),ctx=cv.getContext("2d");let W,H,pts=[];
- function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;
-  const n=Math.min(85,Math.floor(W*H/22000));
-  pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.5,vx:(Math.random()-.5)*.32,vy:(Math.random()-.5)*.32}));
- }
- resize();addEventListener("resize",resize);
- (function draw(){
-  ctx.clearRect(0,0,W,H);
-  for(const p of pts){
-   p.x+=p.vx;p.y+=p.vy;
-   if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
-   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle="rgba(45,212,191,.55)";ctx.fill();
-  }
-  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
-   const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;
-   if(d<12500){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-    ctx.strokeStyle=`rgba(45,212,191,${.13*(1-d/12500)})`;ctx.stroke();}
-  }
-  requestAnimationFrame(draw);
- })();
-})();
 
 $("#year").textContent=new Date().getFullYear();
