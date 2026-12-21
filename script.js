@@ -139,3 +139,133 @@ $("#contactForm").addEventListener("submit",e=>{
 });
 
 $("#year").textContent=new Date().getFullYear();
+
+/* ---------- Living motion: rising dots, mouse glow, gentle parallax ----------
+   Calm by design: slow drift, low opacity, muted colors, no flashing.
+   Guards: prefers-reduced-motion off, touch devices skip mouse effects,
+   animation pauses when the tab is hidden, DPR capped at 2. */
+(function ambientMotion(){
+ if(reduced)return;
+ const finePointer=matchMedia("(pointer: fine)").matches;
+
+ /* Canvas + glow elements (created here so markup stays untouched) */
+ const canvas=document.createElement("canvas");
+ canvas.id="ambientCanvas";canvas.setAttribute("aria-hidden","true");
+ document.body.prepend(canvas);
+ const ctx=canvas.getContext("2d");
+ let glow=null;
+ if(finePointer){
+  glow=document.createElement("div");
+  glow.id="mouseGlow";glow.setAttribute("aria-hidden","true");
+  document.body.prepend(glow);
+ }
+
+ /* Particles */
+ let W=0,H=0,particles=[];
+ function particleCount(){
+  const byArea=Math.round((innerWidth*innerHeight)/26000);
+  return Math.max(32,Math.min(innerWidth<700?45:85,byArea));
+ }
+ function makeParticle(anywhere){
+  return{
+   x:Math.random()*W,
+   y:anywhere?Math.random()*H:H+6,
+   r:.8+Math.random()*1.5,                 /* 0.8–2.3px */
+   rise:.10+Math.random()*.26,             /* slow upward drift */
+   swayAmp:.15+Math.random()*.35,
+   swaySpeed:.0004+Math.random()*.0007,
+   phase:Math.random()*Math.PI*2,
+   alpha:.13+Math.random()*.27,            /* 0.13–0.40, always faint */
+   tone:Math.random(),                     /* picks grey vs slate-purple */
+   ox:0,oy:0                              /* gentle mouse-push offset */
+  };
+ }
+ function resize(){
+  const dpr=Math.min(devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const want=particleCount();
+  while(particles.length<want)particles.push(makeParticle(true));
+  particles.length=want;
+ }
+ resize();
+ let resizeTimer;
+ addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,160);},{passive:true});
+
+ /* Mouse state (eased following) */
+ const mouse={x:innerWidth/2,y:innerHeight/2,tx:innerWidth/2,ty:innerHeight/2,seen:false};
+ const par={x:0,y:0,tx:0,ty:0};
+ const ovalWrap=$(".oval-wrap");
+ const chips=$$(".stat-chip");
+ const chipDepths=[11,15,9];
+ if(finePointer){
+  addEventListener("pointermove",e=>{
+   mouse.tx=e.clientX;mouse.ty=e.clientY;
+   if(!mouse.seen){mouse.x=mouse.tx;mouse.y=mouse.ty;mouse.seen=true;if(glow)glow.style.opacity="1";}
+   const hero=$(".hero");
+   if(hero&&scrollY<hero.offsetHeight){
+    par.tx=(e.clientX/innerWidth-.5)*2;
+    par.ty=(e.clientY/innerHeight-.5)*2;
+   }else{par.tx=0;par.ty=0;}
+  },{passive:true});
+  document.documentElement.addEventListener("pointerleave",()=>{
+   par.tx=0;par.ty=0;if(glow)glow.style.opacity="0";mouse.seen=false;
+  });
+ }
+
+ /* Theme-aware muted dot colors */
+ function dotColor(p,dark){
+  if(dark)return p.tone<.55?`rgba(167,159,192,${p.alpha})`:`rgba(154,167,180,${p.alpha})`;
+  return p.tone<.55?`rgba(109,99,144,${p.alpha*.75})`:`rgba(133,144,156,${p.alpha*.75})`;
+ }
+
+ let running=true,last=performance.now();
+ document.addEventListener("visibilitychange",()=>{
+  running=!document.hidden;
+  if(running){last=performance.now();requestAnimationFrame(frame);}
+ });
+
+ function frame(now){
+  if(!running)return;
+  const dt=Math.min((now-last)/16.7,3);last=now;   /* frame-rate independent, clamped */
+  const dark=document.documentElement.dataset.theme!=="light";
+  ctx.clearRect(0,0,W,H);
+
+  /* Ease mouse + parallax */
+  mouse.x+=(mouse.tx-mouse.x)*.055;
+  mouse.y+=(mouse.ty-mouse.y)*.055;
+  par.x+=(par.tx-par.x)*.045;
+  par.y+=(par.ty-par.y)*.045;
+  if(glow)glow.style.transform=`translate3d(${mouse.x-280}px,${mouse.y-280}px,0)`;
+  if(finePointer&&ovalWrap){
+   ovalWrap.style.transform=`translate3d(${par.x*6}px,${par.y*4}px,0)`;
+   chips.forEach((chip,i)=>{
+    const d=chipDepths[i%chipDepths.length];
+    chip.style.transform=`translate3d(${-par.x*d}px,${-par.y*d*.7}px,0)`;
+   });
+  }
+
+  for(const p of particles){
+   p.y-=p.rise*dt;
+   p.phase+=p.swaySpeed*16.7*dt;
+   const swayX=Math.sin(p.phase)*p.swayAmp*dt;
+   /* Nearby dots drift very gently away from the cursor, then settle back */
+   if(finePointer&&mouse.seen){
+    const dx=p.x+swayX-mouse.x,dy=p.y-mouse.y,dist=Math.hypot(dx,dy);
+    if(dist<115&&dist>0.01){
+     const push=(1-dist/115)*.45*dt;
+     p.ox+=dx/dist*push;p.oy+=dy/dist*push;
+    }
+   }
+   p.ox*=.94;p.oy*=.94;
+   if(p.y<-8){Object.assign(p,makeParticle(false));}
+   ctx.beginPath();
+   ctx.arc(p.x+swayX+p.ox,p.y+p.oy,p.r,0,Math.PI*2);
+   ctx.fillStyle=dotColor(p,dark);
+   ctx.fill();
+  }
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+})();
