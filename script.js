@@ -205,7 +205,7 @@ function animateCounter(el){
 const io=new IntersectionObserver(es=>es.forEach(e=>{
  if(!e.isIntersecting)return;
  e.target.classList.add("visible");
- setTimeout(()=>e.target.classList.add("settled"),1400);
+ setTimeout(()=>e.target.classList.add("settled"),2200);
  $$(".counter",e.target).forEach(animateCounter);
  io.unobserve(e.target);
 }),{threshold:.15,rootMargin:"0px 0px -5% 0px"});
@@ -459,12 +459,12 @@ $("#year").textContent=new Date().getFullYear();
  $$(".section-head").forEach(h=>{h.classList.add("reveal");io.observe(h);});
  /* Stagger delays + alternating slide directions for timeline/contact items */
  $$("section").forEach(sec=>{
-  $$(".reveal",sec).forEach((el,i)=>el.style.setProperty("--d",Math.min(i,5)*0.09+"s"));
+  $$(".reveal",sec).forEach((el,i)=>el.style.setProperty("--d",Math.min(i,5)*0.16+"s"));
  });
  $$(".t-item").forEach((el,i)=>el.classList.add(i%2?"fx-right":"fx-left"));
  $$(".cap").forEach((el,i)=>el.classList.add(i%2?"fx-right":"fx-left"));
  /* Grid stagger indices (projects + skills) */
- const indexGrid=grid=>{if(grid)$$(":scope > *",grid).forEach((el,i)=>{el.style.setProperty("--i",i%9);el.style.setProperty("--d",(i%9)*0.1+"s");});};
+ const indexGrid=grid=>{if(grid)$$(":scope > *",grid).forEach((el,i)=>{el.style.setProperty("--i",i%9);el.style.setProperty("--d",(i%9)*0.16+"s");});};
  indexGrid($("#projectsGrid"));indexGrid($("#skillsGrid"));
  const gridIO=new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting){e.target.classList.add("fx-grid-in");gridIO.unobserve(e.target);}
