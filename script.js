@@ -205,10 +205,10 @@ function animateCounter(el){
 const io=new IntersectionObserver(es=>es.forEach(e=>{
  if(!e.isIntersecting)return;
  e.target.classList.add("visible");
- setTimeout(()=>e.target.classList.add("settled"),2200);
+ setTimeout(()=>e.target.classList.add("settled"),1000);
  $$(".counter",e.target).forEach(animateCounter);
  io.unobserve(e.target);
-}),{threshold:.15,rootMargin:"0px 0px -5% 0px"});
+}),{threshold:.1,rootMargin:"0px"});
 $$(".reveal").forEach(el=>io.observe(el));
 
 /* ---------- Project filters (pills with counts) ---------- */
@@ -459,16 +459,16 @@ $("#year").textContent=new Date().getFullYear();
  $$(".section-head").forEach(h=>{h.classList.add("reveal");io.observe(h);});
  /* Stagger delays + alternating slide directions for timeline/contact items */
  $$("section").forEach(sec=>{
-  $$(".reveal",sec).forEach((el,i)=>el.style.setProperty("--d",Math.min(i,5)*0.16+"s"));
+  $$(".reveal:not(.section-head)",sec).forEach((el,i)=>el.style.setProperty("--d",Math.min(i,5)*0.1+"s"));
  });
  $$(".t-item").forEach((el,i)=>el.classList.add(i%2?"fx-right":"fx-left"));
  $$(".cap").forEach((el,i)=>el.classList.add(i%2?"fx-right":"fx-left"));
  /* Grid stagger indices (projects + skills) */
- const indexGrid=grid=>{if(grid)$$(":scope > *",grid).forEach((el,i)=>{el.style.setProperty("--i",i%9);el.style.setProperty("--d",(i%9)*0.16+"s");});};
+ const indexGrid=grid=>{if(grid)$$(":scope > *",grid).forEach((el,i)=>{el.style.setProperty("--i",i%9);el.style.setProperty("--d",Math.min(i%9,5)*0.1+"s");});};
  indexGrid($("#projectsGrid"));indexGrid($("#skillsGrid"));
  const gridIO=new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting){e.target.classList.add("fx-grid-in");gridIO.unobserve(e.target);}
- }),{threshold:.15});
+ }),{threshold:.1});
  ["#projectsGrid","#skillsGrid"].forEach(s=>{const g=$(s);if(g)gridIO.observe(g);});
  /* Re-pop visible cards when filters change */
  /* Filter clicks only re-index; no pop re-trigger (that read as shaking) */
