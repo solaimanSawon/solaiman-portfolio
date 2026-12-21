@@ -53,7 +53,7 @@ $("#skillFilters").innerHTML=
  SKILL_CATS.map(c=>`<button class="filter${c.id==="backend"?" active":""}" data-sfilter="${c.id}" role="tab" aria-selected="${c.id==="backend"}">${c.label} <b>${c.tiles.length}</b></button>`).join("");
 $("#skillsGrid").innerHTML=allTiles.map(({cat,tile},i)=>`
  <div class="skill-tile reveal" data-cat="${cat}" style="--tint:${i%6}">${skillIcon(tile)}<span>${tile[0]}</span></div>`).join("");
-const SKILL_LIMIT=18;
+const skillRowLimit=()=>innerWidth>1080?6:(innerWidth>760?4:3);
 let skillFilter="backend",skillsExpanded=false;
 const moreBtn=document.createElement("button");
 moreBtn.className="skills-more";moreBtn.type="button";
@@ -62,12 +62,12 @@ function applySkillFilter(){
  let shown=0;
  $$(".skill-tile").forEach(tile=>{
   const match=skillFilter==="all"||tile.dataset.cat===skillFilter;
-  const show=match&&(skillFilter!=="all"||skillsExpanded||shown<SKILL_LIMIT);
+  const show=match&&(skillFilter!=="all"||skillsExpanded||shown<skillRowLimit());
   if(match)shown++;
   tile.classList.toggle("hide",!show);
   if(show)tile.classList.add("visible");
  });
- const needMore=skillFilter==="all"&&allTiles.length>SKILL_LIMIT;
+ const needMore=skillFilter==="all"&&allTiles.length>skillRowLimit();
  moreBtn.style.display=needMore?"":"none";
  if(needMore)moreBtn.textContent=skillsExpanded?"Show less":`Show all ${allTiles.length} skills`;
 }
@@ -84,6 +84,7 @@ $$("[data-sfilter]").forEach(btn=>btn.addEventListener("click",()=>{
  $$(".skill-tile:not(.hide)").forEach(tile=>{tile.classList.add("pop");setTimeout(()=>tile.classList.remove("pop"),450);});
 }));
 applySkillFilter();
+addEventListener("resize",()=>{if(skillFilter==="all"&&!skillsExpanded)applySkillFilter();});
 
 /* ---------- Icon chips in Experience cards (data-icons="Name|slug,...") ---------- */
 $$(".icon-chips").forEach(el=>{
