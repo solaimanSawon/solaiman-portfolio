@@ -758,3 +758,105 @@ html[data-theme="dark"] #cursorRing.view .cursor-label{color:#1c1930}
 #cursorDot.text,#cursorRing.text{opacity:0}
 @media(pointer:coarse){#cursorDot,#cursorRing{display:none}}
 
+
+/* ===== Polish round 2: no heading line, crisp cursor, livelier motion ===== */
+/* 1) Section headings: full-width underline removed, short dash above instead */
+.section-head h2{background:none!important}
+.section-head h2::before{content:"";display:block;width:46px;height:4px;border-radius:99px;
+  margin:0 auto 18px;background:linear-gradient(90deg,var(--accent),#7d9b8a);opacity:.85}
+.section-head .w-wrap{display:inline-block;overflow:hidden;vertical-align:top;
+  padding-bottom:.14em;margin-bottom:-.14em}
+.section-head .w{display:inline-block;transform:translateY(118%) rotate(4deg);
+  transition:transform .95s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--wi,0)*75ms)}
+.section-head.visible .w{transform:none}
+
+/* 2) Cursor: crisp dot + ring, mix-blend-difference, NO glow/trail */
+#mouseGlow{display:none!important}
+#cursorDot{background:#fff;mix-blend-mode:difference;width:7px;height:7px}
+#cursorRing{border:1.5px solid #fff;background:transparent;mix-blend-mode:difference;
+  transition:opacity .25s ease,width .32s cubic-bezier(.22,1.4,.36,1),height .32s cubic-bezier(.22,1.4,.36,1),
+  border-radius .32s cubic-bezier(.22,1.4,.36,1),background .25s ease}
+html[data-theme="dark"] #cursorRing{border-color:#fff}
+#cursorRing.grow{width:66px;height:36px;border-radius:12px;background:transparent;border-color:#fff}
+#cursorDot.grow{width:5px;height:5px}
+#cursorRing.view{mix-blend-mode:normal;width:82px;height:82px;border-radius:50%}
+#cursorRing.press{width:26px;height:26px}
+#cursorRing.grow.press{width:54px;height:30px}
+#cursorRing.view.press{width:68px;height:68px}
+.cursor-pulse{position:fixed;left:0;top:0;width:36px;height:36px;border-radius:50%;
+  border:1.5px solid #fff;mix-blend-mode:difference;pointer-events:none;z-index:9997;
+  transform:translate(-50%,-50%) scale(.35);opacity:.85;animation:cursorPulse .62s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes cursorPulse{to{transform:translate(-50%,-50%) scale(2.3);opacity:0}}
+
+/* 3) Livelier motion (runs even with reduced-motion: owner request) */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(120deg,rgba(109,99,144,.07),transparent 40%,rgba(125,155,138,.07) 70%,transparent);
+  background-size:220% 220%;animation:bgShift 16s ease-in-out infinite alternate}
+@keyframes bgShift{from{background-position:0% 0%}to{background-position:100% 100%}}
+.reveal{transform:perspective(900px) translateY(56px) scale(.97) rotateX(5deg);filter:blur(6px);
+  transition:opacity .9s ease,transform 1.05s cubic-bezier(.22,1,.36,1),filter .9s ease;transition-delay:var(--d,0s)}
+.reveal.visible{transform:none;filter:none}
+.reveal.fx-left{transform:perspective(900px) translateX(-64px) rotateY(6deg) scale(.98)}
+.reveal.fx-right{transform:perspective(900px) translateX(64px) rotateY(-6deg) scale(.98)}
+.reveal.fx-left.visible,.reveal.fx-right.visible{transform:none}
+@keyframes fxPop2{from{opacity:0;transform:translateY(46px) scale(.94) rotateX(7deg)}to{opacity:1;transform:none}}
+.fx-grid-in .project:not(.hide),.fx-grid-in .skill-tile:not(.hide){
+  animation:fxPop2 .85s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*85ms)}
+/* orbs: stronger + continuous drift (translate composes with JS parallax transform) */
+.fx-orb.o1{background:radial-gradient(circle,rgba(109,99,144,.26),transparent 68%);animation:orbDrift 11s ease-in-out infinite alternate}
+.fx-orb.o2{background:radial-gradient(circle,rgba(125,155,138,.23),transparent 68%);animation:orbDrift 13s ease-in-out infinite alternate-reverse}
+.fx-orb.o3{background:radial-gradient(circle,rgba(139,120,96,.20),transparent 68%);animation:orbDrift 9s ease-in-out infinite alternate}
+html[data-theme="dark"] .fx-orb.o1{background:radial-gradient(circle,rgba(167,159,192,.22),transparent 68%)}
+html[data-theme="dark"] .fx-orb.o2{background:radial-gradient(circle,rgba(125,155,138,.19),transparent 68%)}
+html[data-theme="dark"] .fx-orb.o3{background:radial-gradient(circle,rgba(139,120,96,.17),transparent 68%)}
+@keyframes orbDrift{from{translate:-26px -14px}to{translate:34px 30px}}
+/* portrait: float + slowly rotating dashed ring; chips bob in phases */
+.oval-wrap::before{content:"";position:absolute;inset:-20px;border-radius:50%;z-index:0;
+  border:1.5px dashed var(--accent);opacity:.38;animation:ringSpin 42s linear infinite;pointer-events:none}
+@keyframes ringSpin{to{rotate:360deg}}
+@keyframes fxFloat2{0%,100%{translate:0 0}50%{translate:0 -15px}}
+.oval-wrap{animation:fxFloat2 6s ease-in-out infinite}
+.stat-chip{animation:fxFloat2 4.6s ease-in-out infinite;z-index:2}
+.chip-tr{animation-duration:5.2s}.chip-ml{animation-delay:-1.6s}.chip-br{animation-delay:-3.1s;animation-duration:5.8s}
+/* skill tiles bounce on hover */
+.skill-tile{transition:transform .38s cubic-bezier(.22,1.6,.36,1),box-shadow .3s,border-color .3s}
+.skill-tile:hover{transform:translateY(-10px) scale(1.045) rotate(-1deg)}
+.skill-tile .tile-icon,.skill-tile .tile-mono{transition:transform .38s cubic-bezier(.22,1.6,.36,1)}
+.skill-tile:hover .tile-icon,.skill-tile:hover .tile-mono{transform:translateY(-5px) scale(1.14) rotate(3deg)}
+/* project card glare sweep */
+.project{position:relative}
+.project::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.14) 50%,transparent 62%);
+  transform:translateX(-130%);transition:transform .85s ease}
+.project:hover::after{transform:translateX(130%)}
+.project-media{overflow:hidden}
+.project-media img{will-change:transform}
+/* timeline line draws on scroll */
+.timeline::after{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:2px;border-radius:2px;
+  background:linear-gradient(var(--accent),#7d9b8a);transform-origin:50% 0;transform:scaleY(var(--tl,0))}
+.timeline{padding-left:36px}.timeline::after{left:8px}
+/* tech marquee */
+.marquee{overflow:hidden;padding:20px 0 6px;position:relative;z-index:1;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marquee-track{display:flex;width:max-content;animation:marqueeMove 34s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-row{display:flex;align-items:center;gap:34px;padding-right:34px;white-space:nowrap;
+  font-family:'JetBrains Mono',monospace;font-size:.92rem;font-weight:600;letter-spacing:.08em;color:var(--muted2)}
+.marquee-row i{color:var(--accent);font-style:normal;opacity:.65;font-size:.7rem}
+@keyframes marqueeMove{to{transform:translateX(-50%)}}
+.btn{transition:translate .3s cubic-bezier(.22,1.6,.36,1),transform .25s ease,box-shadow .25s ease,background .25s ease,color .25s ease}
+/* reduced-motion: owner wants motion visible; keep it, slightly gentler handled in JS */
+@media(prefers-reduced-motion:reduce){
+  #scrollProgress{display:block}.fx-orb{display:block}
+  .stat-chip,.oval-wrap{animation:fxFloat2 6s ease-in-out infinite}
+  .reveal{filter:blur(6px);transition-delay:var(--d,0s)}
+  .fx-grid-in .project:not(.hide),.fx-grid-in .skill-tile:not(.hide){animation:fxPop2 .85s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*85ms)}
+  .wheel{animation:wheel 1.8s ease-in-out infinite}
+}
+@media(max-width:700px){
+  .reveal{transform:translateY(42px) scale(.98)}
+  .reveal.fx-left,.reveal.fx-right{transform:translateY(42px) scale(.98)}
+  .oval-wrap::before{inset:-13px}
+  .marquee-row{gap:24px;padding-right:24px;font-size:.84rem}
+}
