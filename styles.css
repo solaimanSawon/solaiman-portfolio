@@ -453,7 +453,7 @@ html[data-theme="light"] .stat-chip small{color:var(--muted)}
 html[data-theme="light"] #mouseGlow{background:radial-gradient(circle,rgba(109,99,144,.17) 0%,rgba(109,99,144,.07) 42%,transparent 68%)}
 /* Hero is transparent so the ambient rising dots show through (no static dot grid) */
 .oval-wrap,.stat-chip{will-change:transform}
-@media(prefers-reduced-motion:reduce){#ambientCanvas,#mouseGlow{display:none}}
+/* ambient dots/glow stay visible even with reduced-motion (owner request); JS slows them */
 
 /* Hero flows straight into About (marquee removed) */
 #about{padding-top:48px}
@@ -757,4 +757,4 @@ html[data-theme="dark"] #cursorRing.view .cursor-label{color:#1c1930}
 #cursorRing.view.press{width:66px;height:66px}
 #cursorDot.text,#cursorRing.text{opacity:0}
 @media(pointer:coarse){#cursorDot,#cursorRing{display:none}}
-@media(prefers-reduced-motion:reduce){#cursorDot,#cursorRing{display:none}}
+

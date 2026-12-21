@@ -146,17 +146,29 @@ $("#projectsGrid").innerHTML=PROJECTS.map(p=>`
  </article>`).join("");
 
 /* ---------- Typing rotator ---------- */
-const roles=["Software Engineer",".NET Developer","Full-Stack Developer"];
-const typedEl=$("#typed");let ri=0,ci=0,del=false;
-function type(){
- const word=roles[ri];
- typedEl.textContent=word.slice(0,ci);
- if(reduced){typedEl.textContent=roles[0];return;}
- if(!del){ci++;if(ci>word.length){del=true;return setTimeout(type,1700);}}
- else{ci--;if(ci===0){del=false;ri=(ri+1)%roles.length;}}
- setTimeout(type,del?38:78);
-}
-type();
+try{
+ const roles=["Software Engineer",".NET Developer","Full-Stack Developer","ERP Builder"];
+ const typedEl=$("#typed");
+ if(typedEl){
+  let ri=0,ci=roles[0].length,del=false;
+  (function type(){
+   const word=roles[ri];
+   typedEl.textContent=word.slice(0,ci);
+   if(!del){ /* full word shown: pause, then delete */
+    del=true;return setTimeout(type,1800);
+   }
+   ci--;
+   if(ci===0){del=false;ri=(ri+1)%roles.length;
+    const next=roles[ri];let n=0;
+    return setTimeout(function add(){
+     n++;typedEl.textContent=next.slice(0,n);ci=n;
+     if(n<next.length)setTimeout(add,78);else setTimeout(type,0);
+    },320);
+   }
+   setTimeout(type,38);
+  })();
+ }
+}catch(e){/* static role text in HTML remains as fallback */}
 
 /* ---------- Theme ---------- */
 const savedTheme=localStorage.getItem("sm-theme-v3");
@@ -285,7 +297,7 @@ $("#year").textContent=new Date().getFullYear();
    Guards: prefers-reduced-motion off, touch devices skip mouse effects,
    animation pauses when the tab is hidden, DPR capped at 2. */
 (function ambientMotion(){
- if(reduced)return;
+ const speed=reduced?.45:1; /* dots/cursor always on; gentler if reduced-motion */
  const finePointer=matchMedia("(pointer: fine)").matches;
 
  /* Canvas + glow elements (created here so markup stays untouched) */
@@ -303,19 +315,19 @@ $("#year").textContent=new Date().getFullYear();
  /* Particles */
  let W=0,H=0,particles=[];
  function particleCount(){
-  const byArea=Math.round((innerWidth*innerHeight)/26000);
-  return Math.max(45,Math.min(innerWidth<700?60:120,byArea));
+  const byArea=Math.round((innerWidth*innerHeight)/19000);
+  return Math.max(60,Math.min(innerWidth<700?80:150,byArea));
  }
  function makeParticle(anywhere){
   return{
    x:Math.random()*W,
    y:anywhere?Math.random()*H:H+6,
-   r:1.1+Math.random()*2.1,                /* 1.1–3.2px, clearly visible */
+   r:1.4+Math.random()*2.2,                /* 1.4–3.6px, clearly visible */
    rise:.10+Math.random()*.26,             /* slow upward drift */
    swayAmp:.15+Math.random()*.35,
    swaySpeed:.0004+Math.random()*.0007,
    phase:Math.random()*Math.PI*2,
-   alpha:.30+Math.random()*.38,            /* 0.30–0.68, visible but calm */
+   alpha:.45+Math.random()*.40,            /* 0.45–0.85, clearly visible */
    tone:Math.random(),                     /* picks grey vs slate-purple */
    ox:0,oy:0                              /* gentle mouse-push offset */
   };
@@ -422,7 +434,7 @@ $("#year").textContent=new Date().getFullYear();
   }
 
   for(const p of particles){
-   p.y-=p.rise*dt;
+   p.y-=p.rise*dt*speed;
    p.phase+=p.swaySpeed*16.7*dt;
    const swayX=Math.sin(p.phase)*p.swayAmp*dt;
    /* Nearby dots drift very gently away from the cursor, then settle back */
