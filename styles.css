@@ -860,3 +860,76 @@ html[data-theme="dark"] .fx-orb.o3{background:radial-gradient(circle,rgba(139,12
   .oval-wrap::before{inset:-13px}
   .marquee-row{gap:24px;padding-right:24px;font-size:.84rem}
 }
+
+/* ===== Calm motion fix: stop shaking =====
+   Root causes removed: CSS transitions/animations fighting JS transforms
+   on the same element, blur/rotate reveals, overshoot easings, stacked
+   float+parallax amplitudes, animated fixed gradient repaint.
+   One transform owner per element; JS-driven transforms have NO transition. */
+/* Reveal: once, gentle rise only — no blur, rotate, scale or perspective */
+.reveal,.reveal.fx-left,.reveal.fx-right{transform:translateY(18px);filter:none;
+  transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0s)}
+.reveal.visible,.reveal.fx-left.visible,.reveal.fx-right.visible{transform:none;filter:none}
+.section-head .w{transform:translateY(60%);transition:transform .7s cubic-bezier(.22,1,.36,1);
+  transition-delay:calc(var(--wi,0)*45ms)}
+.section-head.visible .w{transform:none}
+.section-head .kicker{transition:opacity .6s ease,transform .6s ease}
+.section-head:not(.visible) .kicker{transform:translateY(8px)}
+/* Grid pop animation removed (fought reveal + tilt on same cards) */
+.fx-grid-in .project:not(.hide),.fx-grid-in .skill-tile:not(.hide){animation:none}
+.project.pop,.skill-tile.pop{animation:none}
+/* JS tilt owns .project transform: no CSS transition/hover transform on it */
+.project{transition:box-shadow .3s ease,border-color .3s ease;will-change:auto}
+.project:hover{transform:none}
+.project::after{transition:transform 1.1s ease}
+.project-media img{transition:none;will-change:auto}
+.project:hover .project-media img{transform:none} /* JS drift owns img transform */
+/* Skill tiles: gentle lift, no bounce/rotate/scale */
+.skill-tile{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.skill-tile:hover{transform:translateY(-4px)}
+.skill-tile .tile-icon,.skill-tile .tile-mono{transition:none}
+.skill-tile:hover .tile-icon,.skill-tile:hover .tile-mono{transform:none}
+.cap,.skill-group,.cp-card,.service,.contact-card{transition:box-shadow .25s ease,border-color .25s ease}
+.cap:hover,.skill-group:hover,.cp-card:hover,.service:hover,a.contact-card:hover{transform:none}
+/* Portrait/chips: very gentle float; JS parallax is small (see script) */
+@keyframes fxFloatCalm{0%,100%{translate:0 0}50%{translate:0 -4px}}
+.oval-wrap{animation:fxFloatCalm 9s ease-in-out infinite}
+.stat-chip{animation:fxFloatCalm 8s ease-in-out infinite}
+.chip-tr{animation-duration:9s}.chip-br{animation-duration:10s}
+.oval-wrap::before{animation:ringSpin 90s linear infinite;opacity:.28}
+/* Orbs: JS scroll parallax only, no drift animation, no blur repaint, softer */
+.fx-orb{filter:none;animation:none!important;will-change:transform}
+.fx-orb.o1{background:radial-gradient(circle,rgba(109,99,144,.15),transparent 68%)}
+.fx-orb.o2{background:radial-gradient(circle,rgba(125,155,138,.13),transparent 68%)}
+.fx-orb.o3{background:radial-gradient(circle,rgba(139,120,96,.11),transparent 68%)}
+html[data-theme="dark"] .fx-orb.o1{background:radial-gradient(circle,rgba(167,159,192,.12),transparent 68%)}
+html[data-theme="dark"] .fx-orb.o2{background:radial-gradient(circle,rgba(125,155,138,.10),transparent 68%)}
+html[data-theme="dark"] .fx-orb.o3{background:radial-gradient(circle,rgba(139,120,96,.09),transparent 68%)}
+/* Fixed gradient: static (animated background-position repainted whole page) */
+body::before{animation:none}
+/* Marquee: slower, linear */
+.marquee-track{animation:marqueeMove 52s linear infinite}
+/* Buttons: JS magnetic translate has no transition (overshoot caused shake) */
+.btn{transition:transform .2s ease,box-shadow .2s ease,background .2s ease,color .2s ease}
+.btn-primary:hover,.btn-ghost:hover,.btn-hello:hover{transform:none}
+.socials a,.hero-socials a,.follow-row a{transition:color .2s ease,border-color .2s ease,background .2s ease}
+.socials a:hover,.hero-socials a:hover,.follow-row a:hover{transform:none}
+/* Header: no padding change on scroll (layout shift at threshold) */
+.nav-wrap,.nav{transition:box-shadow .3s ease,background .3s ease}
+body.scrolled .nav{padding-top:0;padding-bottom:0}
+body.scrolled .nav-wrap{top:14px}
+/* Cursor: no overshoot easing on size morph */
+#cursorRing{transition:opacity .25s ease,width .25s ease,height .25s ease,
+  border-radius .25s ease,background .25s ease}
+#cursorDot{transition:opacity .25s ease,width .2s ease,height .2s ease}
+/* Timeline dot: no overshoot */
+.t-item .t-dot{transition:transform .4s ease .15s,background .4s ease .15s}
+@media(prefers-reduced-motion:reduce){
+  .stat-chip,.oval-wrap{animation:fxFloatCalm 9s ease-in-out infinite}
+  .reveal{filter:none}
+  .fx-grid-in .project:not(.hide),.fx-grid-in .skill-tile:not(.hide){animation:none}
+}
+@media(max-width:700px){
+  .reveal,.reveal.fx-left,.reveal.fx-right{transform:translateY(14px)}
+  .reveal.visible,.reveal.fx-left.visible,.reveal.fx-right.visible{transform:none}
+}

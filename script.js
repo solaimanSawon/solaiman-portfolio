@@ -343,7 +343,7 @@ $("#year").textContent=new Date().getFullYear();
  const par={x:0,y:0,tx:0,ty:0};
  const ovalWrap=$(".oval-wrap");
  const chips=$$(".stat-chip");
- const chipDepths=[11,15,9];
+ const chipDepths=[5,7,4];
  if(finePointer){
   addEventListener("pointermove",e=>{
    mouse.tx=e.clientX;mouse.ty=e.clientY;
@@ -412,29 +412,30 @@ $("#year").textContent=new Date().getFullYear();
   ctx.clearRect(0,0,W,H);
 
   /* Ease mouse + parallax */
-  mouse.x+=(mouse.tx-mouse.x)*.055;
-  mouse.y+=(mouse.ty-mouse.y)*.055;
-  par.x+=(par.tx-par.x)*.045;
-  par.y+=(par.ty-par.y)*.045;
+  const ease=1-Math.pow(.94,dt);
+  mouse.x+=(mouse.tx-mouse.x)*ease;
+  mouse.y+=(mouse.ty-mouse.y)*ease;
+  par.x+=(par.tx-par.x)*ease;
+  par.y+=(par.ty-par.y)*ease;
   if(ring){ /* ring trails the pointer with a smooth lag */
-   /* elastic spring lag: ring overshoots slightly, then settles */
-   ringPos.vx=(ringPos.vx+(mouse.tx-ringPos.x)*.045)*.72;
-   ringPos.vy=(ringPos.vy+(mouse.ty-ringPos.y)*.045)*.72;
-   ringPos.x+=ringPos.vx;ringPos.y+=ringPos.vy;
+   /* critically damped follow: smooth lag, never overshoots/oscillates */
+   const k=1-Math.pow(.82,dt);
+   ringPos.x+=(mouse.tx-ringPos.x)*k;
+   ringPos.y+=(mouse.ty-ringPos.y)*k;
    ring.style.transform=`translate3d(${ringPos.x}px,${ringPos.y}px,0) translate(-50%,-50%)`;
   }
   if(finePointer&&ovalWrap){
-   ovalWrap.style.transform=`translate3d(${par.x*6}px,${par.y*4}px,0)`;
+   ovalWrap.style.transform=`translate3d(${(par.x*3).toFixed(2)}px,${(par.y*2).toFixed(2)}px,0)`;
    chips.forEach((chip,i)=>{
     const d=chipDepths[i%chipDepths.length];
-    chip.style.transform=`translate3d(${-par.x*d}px,${-par.y*d*.7}px,0)`;
+    chip.style.transform=`translate3d(${(-par.x*d).toFixed(2)}px,${(-par.y*d*.7).toFixed(2)}px,0)`;
    });
   }
 
   for(const p of particles){
    p.y-=p.rise*dt*speed;
    p.phase+=p.swaySpeed*16.7*dt;
-   const swayX=Math.sin(p.phase)*p.swayAmp*dt;
+   const swayX=Math.sin(p.phase)*p.swayAmp; /* no dt: frame-rate must not move position */
    /* Nearby dots drift very gently away from the cursor, then settle back */
    if(finePointer&&mouse.seen){
     const dx=p.x+swayX-mouse.x,dy=p.y-mouse.y,dist=Math.hypot(dx,dy);
@@ -491,7 +492,7 @@ $("#year").textContent=new Date().getFullYear();
  $$(".section-head").forEach(h=>{h.classList.add("reveal");io.observe(h);});
  /* Stagger delays + alternating slide directions for timeline/contact items */
  $$("section").forEach(sec=>{
-  $$(".reveal",sec).forEach((el,i)=>el.style.setProperty("--d",Math.min(i%7,6)*0.11+"s"));
+  $$(".reveal",sec).forEach((el,i)=>el.style.setProperty("--d",Math.min(i%7,6)*0.05+"s"));
  });
  $$(".t-item").forEach((el,i)=>el.classList.add(i%2?"fx-right":"fx-left"));
  /* Grid stagger indices (projects + skills) */
@@ -502,20 +503,17 @@ $("#year").textContent=new Date().getFullYear();
  }),{threshold:.12});
  ["#projectsGrid","#skillsGrid"].forEach(s=>{const g=$(s);if(g)gridIO.observe(g);});
  /* Re-pop visible cards when filters change */
+ /* Filter clicks only re-index; no pop re-trigger (that read as shaking) */
  document.addEventListener("click",e=>{
   if(e.target.closest("[data-filter],[data-sfilter],.skills-more")){
-   requestAnimationFrame(()=>{
-    indexGrid($("#projectsGrid"));indexGrid($("#skillsGrid"));
-    ["#projectsGrid","#skillsGrid"].forEach(s=>{const g=$(s);if(!g)return;
-     g.classList.remove("fx-grid-in");void g.offsetWidth;g.classList.add("fx-grid-in");});
-   });
+   requestAnimationFrame(()=>{indexGrid($("#projectsGrid"));indexGrid($("#skillsGrid"));});
   }
  });
  /* motion stays on even with reduced-motion (owner request) */
  /* Progress bar + header shrink + orb parallax, one rAF-throttled scroll handler */
  const bar=document.createElement("div");bar.id="scrollProgress";bar.setAttribute("aria-hidden","true");
  document.body.appendChild(bar);
- const orbs=[["o1",.16],["o2",-.12],["o3",.09]].map(([cls,speed])=>{
+ const orbs=[["o1",.07],["o2",-.05],["o3",.04]].map(([cls,speed])=>{
   const o=document.createElement("div");o.className="fx-orb "+cls;o.setAttribute("aria-hidden","true");
   document.body.prepend(o);return{el:o,speed};
  });
@@ -539,12 +537,13 @@ $("#year").textContent=new Date().getFullYear();
   $$(".project-media img").forEach(img=>{
    const r=img.parentElement.getBoundingClientRect();
    if(r.bottom<0||r.top>innerHeight)return;
-   const off=((r.top+r.height/2-innerHeight/2)/innerHeight)*-16;
-   img.style.transform=`scale(1.09) translateY(${off.toFixed(1)}px)`;
+   const off=((r.top+r.height/2-innerHeight/2)/innerHeight)*-6;
+   img.style.transform=`scale(1.04) translateY(${off.toFixed(2)}px)`;
   });
-  if(!mobile&&scrollY<innerHeight){
-   if(heroCopy)heroCopy.style.translate=`0 ${(scrollY*.17).toFixed(1)}px`;
-   if(heroVisual)heroVisual.style.translate=`0 ${(scrollY*-.09).toFixed(1)}px`;
+  if(!mobile){
+   const hy=Math.min(scrollY,innerHeight);
+   if(heroCopy)heroCopy.style.translate=`0 ${(hy*.05).toFixed(2)}px`;
+   if(heroVisual)heroVisual.style.translate=`0 ${(hy*-.025).toFixed(2)}px`;
   }
  }
  addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});
@@ -557,7 +556,7 @@ $("#year").textContent=new Date().getFullYear();
     const card=e.target.closest(".project");if(!card)return;
     const r=card.getBoundingClientRect();
     const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-    card.style.transform=`perspective(900px) translateY(-6px) rotateX(${(-y*8).toFixed(2)}deg) rotateY(${(x*10).toFixed(2)}deg)`;
+    card.style.transform=`perspective(1100px) translateY(-3px) rotateX(${(-y*3).toFixed(2)}deg) rotateY(${(x*4).toFixed(2)}deg)`;
    },{passive:true});
    grid.addEventListener("pointerout",e=>{
     const card=e.target.closest(".project");
@@ -568,7 +567,7 @@ $("#year").textContent=new Date().getFullYear();
   $$(".hero-btns .btn").forEach(btn=>{
    btn.addEventListener("pointermove",e=>{
     const r=btn.getBoundingClientRect();
-    btn.style.translate=`${((e.clientX-r.left)/r.width-.5)*13}px ${((e.clientY-r.top)/r.height-.5)*9}px`;
+    btn.style.translate=`${(((e.clientX-r.left)/r.width-.5)*6).toFixed(2)}px ${(((e.clientY-r.top)/r.height-.5)*4).toFixed(2)}px`;
    },{passive:true});
    btn.addEventListener("pointerleave",()=>{btn.style.translate="";});
   });
