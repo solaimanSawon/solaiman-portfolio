@@ -245,8 +245,10 @@
       </div>
       <label>Subject<input name="subject" placeholder="Project, job, or collaboration"></label>
       <label>Message<textarea name="message" rows="5" required placeholder="Tell me about your project…"></textarea></label>
-      <button class="btn btn-primary" type="submit">Send via Email →</button>
-      <p class="form-note">Opens your email app addressed to solaimansawon777@gmail.com — no data is stored on this site.</p>
+      <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-primary" type="submit" id="contactSubmit">Send Message →</button>
+      <p class="form-status" id="contactStatus" role="status" aria-live="polite" hidden></p>
+      <p class="form-note">Your message goes directly to my inbox at solaimansawon777@gmail.com — no data is stored on this site.</p>
     </form>
   </div>
 </section>

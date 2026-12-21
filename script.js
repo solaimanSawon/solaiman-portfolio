@@ -224,13 +224,37 @@ $$("[data-filter]").forEach(btn=>btn.addEventListener("click",()=>{
 applyProjFilter();
 addEventListener("resize",()=>{if(!projExpanded)applyProjFilter();});
 
-/* ---------- Contact form (mailto) ---------- */
-$("#contactForm").addEventListener("submit",e=>{
+/* ---------- Contact form (direct send via FormSubmit, mailto fallback) ---------- */
+$("#contactForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const d=new FormData(e.target);
- const subject=encodeURIComponent(d.get("subject")||`Portfolio message from ${d.get("name")}`);
- const body=encodeURIComponent(`Name: ${d.get("name")}\nEmail: ${d.get("email")}\n\n${d.get("message")}`);
- location.href=`mailto:solaimansawon777@gmail.com?subject=${subject}&body=${body}`;
+ const form=e.target,btn=$("#contactSubmit"),status=$("#contactStatus");
+ const d=new FormData(form);
+ const name=(d.get("name")||"").toString().trim();
+ const email=(d.get("email")||"").toString().trim();
+ const subject=(d.get("subject")||"").toString().trim()||`Portfolio message from ${name}`;
+ const message=(d.get("message")||"").toString().trim();
+ if(!name||!email||!message){form.reportValidity();return;}
+ const setStatus=(text,kind)=>{status.textContent=text;status.className=`form-status ${kind}`;status.hidden=false;};
+ const originalBtn=btn.textContent;
+ btn.disabled=true;btn.textContent="Sending…";status.hidden=true;
+ try{
+  const res=await fetch("https://formsubmit.co/ajax/solaimansawon777@gmail.com",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Accept":"application/json"},
+   body:JSON.stringify({name,email,subject,message,_subject:subject,_template:"table",_captcha:"false",_honey:(d.get("_honey")||"").toString()})
+  });
+  if(!res.ok)throw new Error(`HTTP ${res.status}`);
+  const data=await res.json().catch(()=>({}));
+  if(data.success===false||data.success==="false")throw new Error(data.message||"Send failed");
+  setStatus("Message sent successfully. I'll get back to you soon.","success");
+  form.reset();
+ }catch(err){
+  setStatus("Couldn't send directly — opening your email app instead, your message is kept.","error");
+  const body=encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+  location.href=`mailto:solaimansawon777@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
+ }finally{
+  btn.disabled=false;btn.textContent=originalBtn;
+ }
 });
 
 $("#year").textContent=new Date().getFullYear();
