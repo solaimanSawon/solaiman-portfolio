@@ -99,10 +99,6 @@ main,footer{position:relative;z-index:1}
 .stats-strip span{color:var(--muted);font-size:.87rem}
 
 /* MARQUEE — quiet */
-.marquee{margin-top:72px;border-block:1px solid var(--border);background:var(--surface);overflow:hidden;padding:15px 0;position:relative;z-index:1}
-.marquee-track{display:flex;gap:40px;width:max-content;animation:marquee 46s linear infinite;font-family:'Montserrat',sans-serif;font-weight:600;font-size:.92rem;color:var(--muted2);white-space:nowrap}
-.marquee-track b{color:var(--border-strong);font-weight:400}
-@keyframes marquee{to{transform:translateX(-50%)}}
 
 /* ABOUT */
 .about-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:22px}
@@ -271,8 +267,7 @@ footer a:hover{color:var(--text)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}
   .reveal{opacity:1;transform:none}
-  .marquee-track{animation:none}
-}
+  }
 
 /* ===== Polish pass: clarity + refined glamour (muted palette) ===== */
 :root{--muted:#4B5563;--shadow:0 1px 2px rgba(26,32,39,.05),0 10px 30px rgba(26,32,39,.07);--shadow-hover:0 2px 6px rgba(26,32,39,.06),0 22px 48px rgba(26,32,39,.13)}
@@ -356,14 +351,7 @@ html[data-theme="dark"] .theme-btn{color:var(--muted);border-color:var(--border-
 /* Hero composition */
 .hero{max-width:none;min-height:100svh;display:grid;grid-template-columns:56px 1.12fr .88fr;align-items:center;
   gap:clamp(28px,4vw,64px);padding:150px max(24px,calc((100vw - 1260px)/2)) 96px;position:relative;
-  background:
-   radial-gradient(rgba(154,167,180,.13) 1px,transparent 1.4px),
-   var(--bg);
-  background-size:26px 26px,auto}
-html[data-theme="light"] .hero{background:
-   radial-gradient(rgba(91,102,114,.13) 1px,transparent 1.4px),
-   var(--bg);
-  background-size:26px 26px,auto}
+  background:transparent}
 .hero-socials{list-style:none;display:flex;flex-direction:column;gap:18px;align-items:center}
 .hero-socials a{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--border-strong);
   background:var(--nav-bg);color:var(--muted);transition:.25s;backdrop-filter:blur(8px)}
@@ -392,7 +380,7 @@ html[data-theme="light"] .hero{background:
   border:1px solid var(--border-strong);background:var(--surface2);
   box-shadow:0 0 0 6px var(--surface),0 0 0 7px var(--border),0 30px 64px rgba(0,0,0,.32)}
 html[data-theme="light"] .oval{box-shadow:0 0 0 6px var(--surface),0 0 0 7px var(--border),0 28px 56px rgba(26,32,39,.15)}
-.oval img{width:100%;height:100%;object-fit:cover;object-position:50% 28%;display:block}
+.oval img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 .oval .initials{display:none;position:absolute;inset:0;place-items:center;background:var(--accent-soft);color:var(--accent-dark);
   font-family:'Montserrat',sans-serif;font-size:4rem;font-weight:800}
 .oval.fallback .initials{display:grid}
@@ -414,7 +402,6 @@ html[data-theme="light"] .stat-chip small{color:var(--muted)}
 .mouse{width:24px;height:38px;border:2px solid var(--muted2);border-radius:14px;display:inline-flex;justify-content:center;padding-top:7px}
 .wheel{width:4px;height:8px;border-radius:99px;background:var(--muted2);animation:wheel 1.9s ease-in-out infinite}
 @keyframes wheel{0%,100%{transform:translateY(0);opacity:1}55%{transform:translateY(9px);opacity:.25}}
-.marquee{margin-top:0}
 .socials a svg{width:19px;height:19px}
 
 /* Responsive hero/nav */
@@ -454,8 +441,9 @@ html[data-theme="light"] .stat-chip small{color:var(--muted)}
   opacity:0;transition:opacity .8s ease;will-change:transform;
   background:radial-gradient(circle,rgba(167,159,192,.10) 0%,rgba(167,159,192,.045) 42%,transparent 68%)}
 html[data-theme="light"] #mouseGlow{background:radial-gradient(circle,rgba(109,99,144,.085) 0%,rgba(109,99,144,.035) 42%,transparent 68%)}
-/* Let the ambient canvas show through the hero (dot grid stays, base becomes transparent) */
-.hero{background:radial-gradient(rgba(154,167,180,.13) 1px,transparent 1.4px);background-size:26px 26px}
-html[data-theme="light"] .hero{background:radial-gradient(rgba(91,102,114,.13) 1px,transparent 1.4px);background-size:26px 26px}
+/* Hero is transparent so the ambient rising dots show through (no static dot grid) */
 .oval-wrap,.stat-chip{will-change:transform}
 @media(prefers-reduced-motion:reduce){#ambientCanvas,#mouseGlow{display:none}}
+
+/* Hero flows straight into About (marquee removed) */
+#about{padding-top:48px}

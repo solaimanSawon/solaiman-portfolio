@@ -56,11 +56,6 @@ $("#projectsGrid").innerHTML=PROJECTS.map(p=>`
   </div>
  </article>`).join("");
 
-/* ---------- Marquee ---------- */
-const words=[".NET 10","Blazor","C#","React","Node.js","PostgreSQL","SQL Server","Socket.IO","Flutter","Python","PyTorch","TypeScript","Tailwind CSS","MongoDB","REST APIs"];
-const seq=words.map(w=>`<span>${w} <b>·</b></span>`).join("");
-$("#marqueeTrack").innerHTML=seq+seq;
-
 /* ---------- Typing rotator ---------- */
 const roles=["Software Engineer",".NET Developer","Full-Stack Developer"];
 const typedEl=$("#typed");let ri=0,ci=0,del=false;
