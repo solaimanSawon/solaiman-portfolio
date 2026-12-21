@@ -32,14 +32,14 @@ function skillIcon([name,di,si,mono]){
  const url=di?DI(di):(si?SI(si):null);
  if(!url)return `<span class="tile-mono" aria-hidden="true">${mono||name.slice(0,2)}</span>`;
  const monoCls=MONO_ICONS.has(di||si)?" mono":"";
- return `<img class="tile-icon${monoCls}" src="${url}" alt="${name} logo" loading="lazy" width="52" height="52" onerror="this.outerHTML='<span class=&quot;tile-mono&quot; aria-hidden=&quot;true&quot;>${name.replace(/[^A-Za-z0-9+#. ]/g,"").slice(0,2)}</span>'">`;
+ return `<img class="tile-icon${monoCls}" src="${url}" alt="${name} logo" loading="lazy" width="44" height="44" onerror="this.outerHTML='<span class=&quot;tile-mono&quot; aria-hidden=&quot;true&quot;>${name.replace(/[^A-Za-z0-9+#. ]/g,"").slice(0,2)}</span>'">`;
 }
 const PROJECTS=[
  {cat:"fullstack",badge:"E-COMMERCE · FEATURED",cls:"m-bazaar",img:"assets/bazaarbd.jpg",url:"bazaarbd-o49i.onrender.com",headline:"Shop. Sell. Grow.",sub:"Multi-vendor marketplace",title:"BazaarBD — Multi-Vendor E-Commerce Marketplace",desc:"Complete marketplace with buyer, seller and admin panels: transactional checkout with stock control, coupons, 8% commission & seller payouts, verified-buyer reviews, audit log, flash sales, product compare, quick view, dark mode and Google login. Backed by 31 automated tests.",tags:["React","Node.js","Express","PostgreSQL (Neon)","JWT","Google OAuth"],live:"https://bazaarbd-o49i.onrender.com",code:"https://github.com/solaimanSawon/bazaarbd"},
  {cat:"dotnet",badge:".NET ERP · PRODUCTION",cls:"m-agro",url:"agro-pirthe · production",headline:"Smart Farm ERP",sub:"Livestock · Milk · Investors",title:"Agro_Pirthe — Livestock Farm ERP",desc:"Production ERP built at Pirthe Limited: animal, inventory, investor, milk collection/sales, health and task modules. .NET 10 + Blazor with SQL Server stored procedures via API gateway, QR-code login, session tracking, Bengali/English localization and a Flutter companion app.",tags:[".NET 10","Blazor","MudBlazor","SQL Server","Stored Procedures","Flutter"],note:"Production · Private"},
  {cat:"fullstack",badge:"EDTECH · LIVE",cls:"m-codepath",img:"assets/codepath.jpg",url:"codepath-udvr.onrender.com",headline:"Learn. Build. Launch.",sub:"Animated course platform",title:"CodePath — Animated Course Platform",desc:"Programming-course platform with typing hero, floating badges, scroll-reveal storytelling, animated counters, marquee, course cards, enrollment countdown, curriculum accordion, success stories and a working enrollment form.",tags:["HTML","CSS","JavaScript","Animations","Render"],live:"https://codepath-udvr.onrender.com",code:"https://github.com/solaimanSawon/codepath"},
  {cat:"realtime",badge:"REALTIME CHAT · LIVE",cls:"m-ochhena",img:"assets/ochhena-adda.jpg",url:"ochhena-adda.onrender.com",headline:"Talk to a stranger.",sub:"Anonymous · Safe · Instant",title:"Ochhena Adda — Anonymous 1-to-1 Chat",desc:"Anonymous one-to-one chat with interest-based matching, 18+ consent, smart re-matching cooldown, report & block, and Bengali/English/Banglish profanity plus phone/email/link filtering. Dark & light themes.",tags:["Node.js","Express","Socket.IO","Realtime"],live:"https://ochhena-adda.onrender.com",bubbles:true},
- {cat:"fullstack",badge:"VIRAL QUIZ · LIVE",cls:"m-bondhu",img:"assets/bondhu-porikkha.jpg",url:"bondhu-porikkha.onrender.com",headline:"How well do friends know you?",sub:"Share a link · Get scores",title:"Bondhu Porikkha — Friend Quiz Link App",desc:"Create a quiz from 30 questions, share one link, and friends answer to reveal scores, comments and best-friend rankings. Quiz data is encoded inside the URL itself — no database, links never break. Score-card download and WhatsApp/Facebook sharing included.",tags:["Node.js","Express","URL Encoding","Sharing"],live:"https://bondhu-porikkha.onrender.com"},
+ {cat:"fullstack",badge:"VIRAL QUIZ · LIVE",cls:"m-bondhu",img:"assets/bondhu-porikkha.jpg",url:"bondhu-porikkha.vercel.app",headline:"How well do friends know you?",sub:"Share a link · Get scores",title:"Bondhu Porikkha — Friend Quiz Link App",desc:"Create a quiz from 30 questions, share one link, and friends answer to reveal scores, comments and best-friend rankings. Quiz data is encoded inside the URL itself — no database, links never break. Score-card download and WhatsApp/Facebook sharing included.",tags:["Node.js","Express","URL Encoding","Sharing"],live:"https://bondhu-porikkha.vercel.app"},
  {cat:"realtime",badge:"GAMES · IN DEVELOPMENT",cls:"m-gram",url:"grambangla games · coming soon",headline:"গ্রামের খেলা, এখন অনলাইনে",sub:"Satchara · Ludo · Carrom",title:"GramBangla Games — Traditional Bengali Games Online",desc:"Beloved Bengali games rebuilt for the web with online multiplayer rooms: Satchara, Pen Fight with deterministic seed-based physics, 16 Guti, Bagh-Chagol, Ludo and Carrom — with server-validated moves, reconnect, turn timers and quick chat.",tags:["Phaser","Socket.IO","Node.js","Deterministic Physics"],note:"In Development",board:true},
  {cat:"ai",badge:"AI RESEARCH",cls:"m-fly",url:"deep-fly39 · research",headline:"97.53% Accuracy",sub:"Butterfly species AI",title:"Deep-Fly39 — Butterfly Species Identification",desc:"Final-year research identifying Bangladeshi butterfly species with a ConvNeXt deep-learning model, reaching 97.53% test accuracy. Paper in preparation.",tags:["Python","ConvNeXt","PyTorch","Computer Vision"],note:"Research · Paper in Preparation",wing:"🦋"},
  {cat:"ai",badge:"NLP · ML",cls:"m-fake",url:"github.com/solaimanSawon",headline:"Real or Fake?",sub:"NLP news classifier",title:"Fake News Detection",desc:"Machine-learning pipeline that classifies news articles as real or fake using TF-IDF features and classical NLP models, with evaluation and error analysis.",tags:["Python","Scikit-learn","NLP","TF-IDF"],note:"ML Project"},
@@ -49,20 +49,41 @@ const PROJECTS=[
 /* ---------- Render skills: filter pills with counts + large icon tiles ---------- */
 const allTiles=SKILL_CATS.flatMap(c=>c.tiles.map(t=>({cat:c.id,tile:t})));
 $("#skillFilters").innerHTML=
- `<button class="filter active" data-sfilter="all" role="tab" aria-selected="true">All <b>${allTiles.length}</b></button>`+
- SKILL_CATS.map(c=>`<button class="filter" data-sfilter="${c.id}" role="tab" aria-selected="false">${c.label} <b>${c.tiles.length}</b></button>`).join("");
+ `<button class="filter" data-sfilter="all" role="tab" aria-selected="false">All <b>${allTiles.length}</b></button>`+
+ SKILL_CATS.map(c=>`<button class="filter${c.id==="backend"?" active":""}" data-sfilter="${c.id}" role="tab" aria-selected="${c.id==="backend"}">${c.label} <b>${c.tiles.length}</b></button>`).join("");
 $("#skillsGrid").innerHTML=allTiles.map(({cat,tile},i)=>`
  <div class="skill-tile reveal" data-cat="${cat}" style="--tint:${i%6}">${skillIcon(tile)}<span>${tile[0]}</span></div>`).join("");
+const SKILL_LIMIT=18;
+let skillFilter="backend",skillsExpanded=false;
+const moreBtn=document.createElement("button");
+moreBtn.className="skills-more";moreBtn.type="button";
+$("#skillsGrid").after(moreBtn);
+function applySkillFilter(){
+ let shown=0;
+ $$(".skill-tile").forEach(tile=>{
+  const match=skillFilter==="all"||tile.dataset.cat===skillFilter;
+  const show=match&&(skillFilter!=="all"||skillsExpanded||shown<SKILL_LIMIT);
+  if(match)shown++;
+  tile.classList.toggle("hide",!show);
+  if(show)tile.classList.add("visible");
+ });
+ const needMore=skillFilter==="all"&&allTiles.length>SKILL_LIMIT;
+ moreBtn.style.display=needMore?"":"none";
+ if(needMore)moreBtn.textContent=skillsExpanded?"Show less":`Show all ${allTiles.length} skills`;
+}
+moreBtn.addEventListener("click",()=>{
+ skillsExpanded=!skillsExpanded;
+ applySkillFilter();
+ if(!skillsExpanded)$("#skills").scrollIntoView({behavior:reduced?"auto":"smooth"});
+});
 $$("[data-sfilter]").forEach(btn=>btn.addEventListener("click",()=>{
  $$("[data-sfilter]").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");});
  btn.classList.add("active");btn.setAttribute("aria-selected","true");
- const f=btn.dataset.sfilter;
- $$(".skill-tile").forEach(tile=>{
-  const show=f==="all"||tile.dataset.cat===f;
-  tile.classList.toggle("hide",!show);
-  if(show){tile.classList.add("visible","pop");setTimeout(()=>tile.classList.remove("pop"),450);}
- });
+ skillFilter=btn.dataset.sfilter;skillsExpanded=false;
+ applySkillFilter();
+ $$(".skill-tile:not(.hide)").forEach(tile=>{tile.classList.add("pop");setTimeout(()=>tile.classList.remove("pop"),450);});
 }));
+applySkillFilter();
 
 /* ---------- Icon chips in Experience cards (data-icons="Name|slug,...") ---------- */
 $$(".icon-chips").forEach(el=>{

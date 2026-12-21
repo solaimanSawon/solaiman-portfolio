@@ -486,14 +486,14 @@ html[data-theme="light"] #mouseGlow{background:radial-gradient(circle,rgba(109,9
 .cap p{font-size:1rem;max-width:440px}
 
 /* Skills tiles */
-.filters{justify-content:center;gap:12px;margin-bottom:46px}
-.filter{display:inline-flex;align-items:center;gap:9px;padding:12px 24px;font-size:.95rem}
+.filters{justify-content:center;gap:8px;margin-bottom:36px}
+.filter{display:inline-flex;align-items:center;gap:7px;padding:9px 17px;font-size:.88rem;white-space:nowrap}
 .filter b{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:var(--accent-soft);color:var(--accent-dark);font-size:.76rem;font-weight:700}
 .filter.active b{background:rgba(255,255,255,.22);color:inherit}
 html[data-theme="dark"] .filter.active{background:var(--accent-soft);color:var(--text);border-color:var(--accent)}
 html[data-theme="dark"] .filter.active b{background:var(--accent);color:#171D24}
 .skill-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
-.skill-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:168px;padding:30px 14px;border-radius:22px;border:1px solid var(--border);text-align:center;font-weight:600;font-size:.98rem;transition:transform .3s,box-shadow .3s,border-color .3s;background:var(--surface)}
+.skill-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:138px;padding:22px 12px;border-radius:22px;border:1px solid var(--border);text-align:center;font-weight:600;font-size:.98rem;transition:transform .3s,box-shadow .3s,border-color .3s;background:var(--surface)}
 .skill-tile:hover{transform:translateY(-6px);box-shadow:var(--shadow-hover);border-color:var(--border-strong)}
 .skill-tile.hide{display:none}
 .skill-tile.pop{animation:pop .4s ease}
@@ -605,3 +605,9 @@ footer{max-width:1180px;margin-top:110px;padding:44px 24px 52px}
   .contact-cards{grid-template-columns:1fr}
   .cp-grid{grid-template-columns:repeat(3,1fr)}
 }
+
+/* Skills compact + show-more */
+.tile-icon{width:44px;height:44px}
+.skills-more{display:block;margin:26px auto 0;padding:11px 28px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;transition:.2s;box-shadow:var(--shadow)}
+.skills-more:hover{border-color:var(--muted2);transform:translateY(-2px)}
+@media(max-width:640px){.skill-tiles{grid-template-columns:repeat(3,1fr)}}
