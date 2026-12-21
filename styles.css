@@ -728,11 +728,33 @@ main,footer{position:relative;z-index:1}
   .fx-grid-in .project,.fx-grid-in .skill-tile{animation:none}
 }
 
-/* Cursor ring: follows pointer, grows over interactive elements */
-#cursorRing{position:fixed;left:0;top:0;width:34px;height:34px;border-radius:50%;pointer-events:none;z-index:3;
-  border:1.5px solid rgba(109,99,144,.55);opacity:0;transition:opacity .3s ease,width .25s ease,height .25s ease,border-color .25s ease;will-change:transform}
-html[data-theme="dark"] #cursorRing{border-color:rgba(167,159,192,.6)}
-#cursorRing.on{opacity:1}
-#cursorRing.grow{width:56px;height:56px;border-color:rgba(125,155,138,.75)}
-@media(pointer:coarse){#cursorRing{display:none}}
-@media(prefers-reduced-motion:reduce){#cursorRing{display:none}}
+/* Custom cursor: instant dot + lagging ring (dot/ring idea from reference
+   portfolios, original code). Native cursor hidden only on fine pointers;
+   text fields keep the native caret. */
+html.custom-cursor,html.custom-cursor a,html.custom-cursor button,
+html.custom-cursor label,html.custom-cursor .project,html.custom-cursor .skill-tile{cursor:none}
+html.custom-cursor input,html.custom-cursor textarea,html.custom-cursor select{cursor:text}
+#cursorDot{position:fixed;left:0;top:0;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:9999;
+  background:var(--accent);opacity:0;transition:opacity .25s ease,width .2s ease,height .2s ease,background .2s ease;will-change:transform}
+#cursorRing{position:fixed;left:0;top:0;width:36px;height:36px;border-radius:50%;pointer-events:none;z-index:9998;
+  display:flex;align-items:center;justify-content:center;
+  border:1.5px solid rgba(109,99,144,.65);opacity:0;will-change:transform;
+  transition:opacity .25s ease,width .3s cubic-bezier(.22,1,.36,1),height .3s cubic-bezier(.22,1,.36,1),border-color .25s ease,background .25s ease}
+html[data-theme="dark"] #cursorRing{border-color:rgba(167,159,192,.7)}
+#cursorDot.on,#cursorRing.on{opacity:1}
+#cursorRing .cursor-label{font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:0;transition:opacity .2s ease;user-select:none}
+#cursorRing.grow{width:58px;height:58px;border-color:rgba(125,155,138,.85);background:rgba(125,155,138,.08)}
+#cursorDot.grow{width:4px;height:4px}
+#cursorRing.view{width:78px;height:78px;border-color:transparent;background:rgba(109,99,144,.88);
+  box-shadow:0 12px 32px rgba(87,78,117,.35)}
+html[data-theme="dark"] #cursorRing.view{background:rgba(167,159,192,.92)}
+html[data-theme="dark"] #cursorRing.view .cursor-label{color:#1c1930}
+#cursorRing.view .cursor-label{opacity:1}
+#cursorDot.view{opacity:0}
+#cursorRing.press{width:28px;height:28px}
+#cursorRing.grow.press{width:46px;height:46px}
+#cursorRing.view.press{width:66px;height:66px}
+#cursorDot.text,#cursorRing.text{opacity:0}
+@media(pointer:coarse){#cursorDot,#cursorRing{display:none}}
+@media(prefers-reduced-motion:reduce){#cursorDot,#cursorRing{display:none}}
