@@ -659,3 +659,12 @@ footer{margin-top:64px;padding:34px 24px 40px}
  .big-card{padding:24px 20px}
 }
 @media(max-width:640px){.projects-grid{grid-template-columns:1fr}.capabilities{grid-template-columns:1fr 1fr;gap:12px}.cap{padding:18px 14px}}
+
+/* ERP project cards: mock tint, screenshot fallback, demo login hint */
+.m-sutaerp{background:#ECEFEA}.m-bazarerp{background:#F0EEE9}.m-shebaerp{background:#EAEEF1}
+html[data-theme="dark"] .m-sutaerp,html[data-theme="dark"] .m-bazarerp,html[data-theme="dark"] .m-shebaerp{background:#1E2622}
+.mock-fallback{display:none}
+.project-media.img-fallback .mock-fallback{display:flex;flex-direction:column;justify-content:center;gap:6px;height:100%;padding:56px 24px 20px;color:var(--text)}
+.mock-fallback strong{font-family:'Montserrat',sans-serif;font-weight:700;font-size:1.35rem;line-height:1.25}
+.mock-fallback small{color:var(--muted);font-size:.84rem}
+.p-demo{margin-top:10px;font-size:.76rem;color:var(--muted2);font-family:'JetBrains Mono',monospace;word-break:break-all}
