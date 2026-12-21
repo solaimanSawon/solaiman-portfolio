@@ -671,3 +671,59 @@ html[data-theme="dark"] .m-sutaerp,html[data-theme="dark"] .m-bazarerp,html[data
 .mock-fallback strong{font-family:'Montserrat',sans-serif;font-weight:700;font-size:1.35rem;line-height:1.25}
 .mock-fallback small{color:var(--muted);font-size:.84rem}
 .p-demo{margin-top:10px;font-size:.76rem;color:var(--muted2);font-family:'JetBrains Mono',monospace;word-break:break-all}
+
+/* ===== Scroll experience: progress, orbs, staggered reveal, tilt (calm, muted) ===== */
+#scrollProgress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:120;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--accent),#7d9b8a);pointer-events:none}
+.nav-wrap{transition:top .35s ease}
+.nav{transition:padding .35s ease,box-shadow .35s ease,background .35s ease}
+body.scrolled .nav-wrap{top:8px}
+body.scrolled .nav{padding-top:7px;padding-bottom:7px;box-shadow:var(--shadow-hover)}
+.fx-orb{position:fixed;z-index:0;border-radius:50%;pointer-events:none;will-change:transform;filter:blur(2px)}
+.fx-orb.o1{width:420px;height:420px;top:-120px;right:-140px;background:radial-gradient(circle,rgba(109,99,144,.16),transparent 68%)}
+.fx-orb.o2{width:360px;height:360px;top:46%;left:-170px;background:radial-gradient(circle,rgba(125,155,138,.14),transparent 68%)}
+.fx-orb.o3{width:300px;height:300px;bottom:-110px;right:8%;background:radial-gradient(circle,rgba(139,120,96,.12),transparent 68%)}
+html[data-theme="dark"] .fx-orb.o1{background:radial-gradient(circle,rgba(167,159,192,.13),transparent 68%)}
+html[data-theme="dark"] .fx-orb.o2{background:radial-gradient(circle,rgba(125,155,138,.11),transparent 68%)}
+html[data-theme="dark"] .fx-orb.o3{background:radial-gradient(circle,rgba(139,120,96,.10),transparent 68%)}
+main,footer{position:relative;z-index:1}
+/* richer reveal: rise + slight scale + blur settle, staggered via --d */
+.reveal{transform:translateY(34px) scale(.985);filter:blur(3px);
+  transition:opacity .8s ease,transform .9s cubic-bezier(.22,1,.36,1),filter .8s ease;transition-delay:var(--d,0s)}
+.reveal.visible{transform:none;filter:none}
+.reveal.fx-left{transform:translateX(-42px) scale(.99)}
+.reveal.fx-right{transform:translateX(42px) scale(.99)}
+.reveal.fx-left.visible,.reveal.fx-right.visible{transform:none}
+.section-head .kicker{transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .7s ease}
+.section-head:not(.visible) .kicker{opacity:0;transform:translateY(14px) scale(.94)}
+.section-head h2{background:linear-gradient(currentColor,currentColor) left bottom/0% 3px no-repeat;transition:background-size 1s cubic-bezier(.22,1,.36,1) .25s}
+.section-head.visible h2{background-size:100% 3px}
+/* project / skill stagger pop when grid enters */
+@keyframes fxPop{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+.fx-grid-in .project:not(.hide),.fx-grid-in .skill-tile:not(.hide){animation:fxPop .75s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.project{transform-style:preserve-3d;will-change:transform}
+.project:hover{transform:translateY(-6px)}
+/* floating chips + portrait gentle bob (translate property: mouse parallax transform stays free) */
+@keyframes fxFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+.stat-chip{animation:fxFloat 5.5s ease-in-out infinite}
+.chip-ml{animation-delay:-1.8s}.chip-br{animation-delay:-3.4s}
+.oval-wrap{animation:fxFloat 7s ease-in-out infinite}
+/* button shine sweep */
+.btn,.nav-cta,.p-btn{position:relative;overflow:hidden}
+.btn::after,.nav-cta::after,.p-btn::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);transition:left .6s ease;pointer-events:none}
+.btn:hover::after,.nav-cta:hover::after,.p-btn:hover::after{left:130%}
+/* timeline dots pulse in */
+.t-item .t-dot{transition:transform .5s cubic-bezier(.22,1.6,.36,1) .2s,background .4s ease .2s}
+.t-item:not(.visible) .t-dot{transform:scale(0)}
+.t-item.visible .t-dot{background:var(--accent)}
+@media(max-width:700px){
+  .fx-orb.o1{width:260px;height:260px}.fx-orb.o2{display:none}.fx-orb.o3{width:200px;height:200px}
+  .reveal.fx-left,.reveal.fx-right{transform:translateY(30px) scale(.99)}
+}
+@media(prefers-reduced-motion:reduce){
+  #scrollProgress,.fx-orb{display:none}
+  .stat-chip,.oval-wrap{animation:none}
+  .reveal{filter:none;transition-delay:0s}
+  .fx-grid-in .project,.fx-grid-in .skill-tile{animation:none}
+}

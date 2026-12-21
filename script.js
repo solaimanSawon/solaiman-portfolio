@@ -409,3 +409,80 @@ $("#year").textContent=new Date().getFullYear();
  }
  requestAnimationFrame(frame);
 })();
+
+/* ---------- Scroll experience: progress, orbs parallax, stagger, tilt ---------- */
+(function scrollExperience(){
+ /* Section headings join the reveal system */
+ $$(".section-head").forEach(h=>{h.classList.add("reveal");io.observe(h);});
+ /* Stagger delays + alternating slide directions for timeline/contact items */
+ $$("section").forEach(sec=>{
+  $$(".reveal",sec).forEach((el,i)=>el.style.setProperty("--d",Math.min(i%6,5)*0.09+"s"));
+ });
+ $$(".t-item").forEach((el,i)=>el.classList.add(i%2?"fx-right":"fx-left"));
+ /* Grid stagger indices (projects + skills) */
+ const indexGrid=grid=>{if(grid)$$(":scope > *",grid).forEach((el,i)=>el.style.setProperty("--i",i%9));};
+ indexGrid($("#projectsGrid"));indexGrid($("#skillsGrid"));
+ const gridIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add("fx-grid-in");gridIO.unobserve(e.target);}
+ }),{threshold:.12});
+ ["#projectsGrid","#skillsGrid"].forEach(s=>{const g=$(s);if(g)gridIO.observe(g);});
+ /* Re-pop visible cards when filters change */
+ document.addEventListener("click",e=>{
+  if(e.target.closest("[data-filter],[data-sfilter],.skills-more")){
+   requestAnimationFrame(()=>{
+    indexGrid($("#projectsGrid"));indexGrid($("#skillsGrid"));
+    ["#projectsGrid","#skillsGrid"].forEach(s=>{const g=$(s);if(!g)return;
+     g.classList.remove("fx-grid-in");void g.offsetWidth;g.classList.add("fx-grid-in");});
+   });
+  }
+ });
+ if(reduced)return;
+ /* Progress bar + header shrink + orb parallax, one rAF-throttled scroll handler */
+ const bar=document.createElement("div");bar.id="scrollProgress";bar.setAttribute("aria-hidden","true");
+ document.body.appendChild(bar);
+ const orbs=[["o1",.10],["o2",-.07],["o3",.05]].map(([cls,speed])=>{
+  const o=document.createElement("div");o.className="fx-orb "+cls;o.setAttribute("aria-hidden","true");
+  document.body.prepend(o);return{el:o,speed};
+ });
+ const heroCopy=$(".hero-copy"),heroVisual=$(".hero-visual");
+ let ticking=false;
+ function onScroll(){
+  ticking=false;
+  const max=document.documentElement.scrollHeight-innerHeight;
+  bar.style.transform=`scaleX(${max>0?Math.min(scrollY/max,1):0})`;
+  document.body.classList.toggle("scrolled",scrollY>40);
+  const mobile=innerWidth<700;
+  orbs.forEach(o=>{o.el.style.transform=`translate3d(0,${(scrollY*o.speed*(mobile?.4:1)).toFixed(1)}px,0)`;});
+  /* Hero layers drift apart gently as you leave (desktop only) */
+  if(!mobile&&scrollY<innerHeight){
+   if(heroCopy)heroCopy.style.translate=`0 ${(scrollY*.10).toFixed(1)}px`;
+   if(heroVisual)heroVisual.style.translate=`0 ${(scrollY*-.05).toFixed(1)}px`;
+  }
+ }
+ addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});
+ onScroll();
+ /* Subtle 3D tilt on project cards (fine pointer only) */
+ if(matchMedia("(pointer: fine)").matches){
+  const grid=$("#projectsGrid");
+  if(grid){
+   grid.addEventListener("pointermove",e=>{
+    const card=e.target.closest(".project");if(!card)return;
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`perspective(900px) translateY(-6px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg)`;
+   },{passive:true});
+   grid.addEventListener("pointerout",e=>{
+    const card=e.target.closest(".project");
+    if(card&&!card.contains(e.relatedTarget))card.style.transform="";
+   },{passive:true});
+  }
+  /* Magnetic pull on hero buttons */
+  $$(".hero-btns .btn").forEach(btn=>{
+   btn.addEventListener("pointermove",e=>{
+    const r=btn.getBoundingClientRect();
+    btn.style.translate=`${((e.clientX-r.left)/r.width-.5)*7}px ${((e.clientY-r.top)/r.height-.5)*5}px`;
+   },{passive:true});
+   btn.addEventListener("pointerleave",()=>{btn.style.translate="";});
+  });
+ }
+})();
