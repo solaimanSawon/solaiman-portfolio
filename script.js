@@ -125,11 +125,11 @@ function tagChip(t){
 }
 $("#projectsGrid").innerHTML=PROJECTS.map(p=>`
  <article class="project reveal" data-cat="${p.cat}">
-  ${p.img?`<a class="project-media" href="${p.live}" target="_blank" rel="noopener" aria-label="Open live site: ${p.title}">
-    <img src="${p.img}" alt="Screenshot of ${p.title}" loading="lazy" width="1200" height="750" onerror="this.remove();this.parentElement.classList.add('img-fallback')">
+  ${p.img?`<${p.live?`a class="project-media" href="${p.live}" target="_blank" rel="noopener" aria-label="Open live site: ${p.title}"`:`div class="project-media"`}>
+    <img src="${p.img}" alt="Preview of ${p.title}" loading="lazy" width="1200" height="750" onerror="this.remove();this.parentElement.classList.add('img-fallback')">
     <span class="mock-fallback ${p.cls}" aria-hidden="true"><strong>${p.headline}</strong><small>${p.sub}</small></span>
-    <span class="mock-cat">${p.badge}</span><span class="media-open">Open Live ↗</span>
-  </a>`:`<div class="mock ${p.cls}">
+    <span class="mock-cat">${p.badge}</span>${p.live?`<span class="media-open">Open Live ↗</span>`:""}
+  </${p.live?"a":"div"}>`:`<div class="mock ${p.cls}">
     <div class="mock-bar"><i></i><i></i><i></i><span class="mock-url">${p.url}</span></div>
     <span class="mock-cat">${p.badge}</span>
     <div class="mock-scene"><h4>${p.headline}</h4><p>${p.sub}</p><span class="mock-cta">${p.note||"Explore"}</span>${mockArt(p)}</div>
