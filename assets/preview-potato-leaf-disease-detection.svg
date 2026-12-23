@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101318"/><stop offset="1" stop-color="#161a20"/></linearGradient>
+<radialGradient id="glow" cx=".82" cy=".18" r=".75"><stop offset="0" stop-color="#6e9e5e" stop-opacity=".28"/><stop offset="1" stop-color="#6e9e5e" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="750" fill="url(#bg)"/><rect width="1200" height="750" fill="url(#glow)"/>
+<rect x="64" y="92" width="76" height="76" rx="18" fill="none" stroke="#6e9e5e" stroke-width="3"/><text x="102" y="143" font-size="34" font-weight="700" fill="#6e9e5e" text-anchor="middle" font-family="Inter,Arial,sans-serif">PL</text>
+<text x="64" y="300" font-size="40" font-weight="800" fill="#f2f4f8" font-family="Inter,Arial,sans-serif">Potato Leaf Disease Detection</text>
+<text x="64" y="352" font-size="31" fill="#6e9e5e" font-family="Inter,Arial,sans-serif"></text>
+<rect x="64" y="392" width="72" height="6" rx="3" fill="#6e9e5e"/>
+<text x="64" y="462" font-size="36" font-weight="600" fill="#dbe2ec" font-family="Inter,Arial,sans-serif">Healthy Leaf?</text>
+<rect x="64" y="565" width="261" height="42" rx="21" fill="none" stroke="#6e9e5e" stroke-opacity=".65"/><text x="194.5" y="593" font-size="20" fill="#c9d2de" text-anchor="middle" font-family="Inter,Arial,sans-serif">Disease detection CNN</text>
+<rect x="690" y="140" width="450" height="470" rx="22" fill="#171b22" stroke="#6e9e5e" stroke-opacity=".45"/><rect x="690" y="140" width="450" height="52" rx="22" fill="#1e242e"/><circle cx="725" cy="166" r="7" fill="#6e9e5e"/><circle cx="752" cy="166" r="7" fill="#3a4353"/><circle cx="779" cy="166" r="7" fill="#3a4353"/><rect x="810" y="154" width="290" height="24" rx="12" fill="#12161d"/><path d="M915 560 C 760 470, 745 300, 915 215 C 1085 300, 1070 470, 915 560 Z" fill="#6e9e5e" opacity=".5"/><path d="M915 545 L915 235" stroke="#e8ecf2" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+</svg>
