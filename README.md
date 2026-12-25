@@ -6,7 +6,7 @@
 Personal portfolio of **Solaiman Molla** (Solaiman Sawon), Software Engineer — .NET & Full-Stack Developer at Pirthe Limited, Dhaka, Bangladesh.
 
 - **Repository:** https://github.com/solaimanSawon/solaiman-portfolio
-- **Live projects inside:** BazaarBD, Agro_Pirthe ERP, CodePath, Ochhena Adda, Bondhu Porikkha, GramBangla Games, Deep-Fly39 and more.
+- **Live projects inside:** BazaarBD, Agro_Pirthe ERP, CodePath, Ochhena Adda, GramBangla Games, Deep-Fly39 and more.
 
 ## Features
 - Deep navy/black premium theme with emerald/teal accents, animated particles, grid + glow background
